@@ -10,7 +10,31 @@
   <rights>All rights reserved 2026, Japan Power BI Team</rights>
   <subtitle>日本マイクロソフトPower BIサポートチームのブログです。チームの担当製品である Power BI の情報を中心にお届けします。</subtitle>
   <title>Japan CSS Support Power BI Blog</title>
-  <updated>2026-10-30T14:54:48.843Z</updated>
+  <updated>2026-12-06T18:51:32.572Z</updated>
+  <entry>
+    <author>
+      <name>Japan Power BI Team</name>
+    </author>
+    <category term="Power BI" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI/"/>
+    <category term="アナウンス" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%A2%E3%83%8A%E3%82%A6%E3%83%B3%E3%82%B9/"/>
+    <category term="Microsoft Fabric" scheme="https://jpbap-sqlbi.github.io/blog/tags/Microsoft-Fabric/"/>
+    <category term="Power Query" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-Query/"/>
+    <category term="ADBC" scheme="https://jpbap-sqlbi.github.io/blog/tags/ADBC/"/>
+    <category term="ODBC" scheme="https://jpbap-sqlbi.github.io/blog/tags/ODBC/"/>
+    <content>
+      <![CDATA[<p>こんにちは、Power BI サポート チームの亀田です。</p><p>Power BI および Microsoft Fabric では、対象コネクタの組み込み ODBC ドライバーから、Apache Arrow Database Connectivity (以下 ADBC) ドライバーへの移行が進められています。<a href="https://learn.microsoft.com/ja-jp/power-query/transition-to-adbc">Power BI および Fabric での ODBC から ADBC ドライバーへの移行</a> で案内されておりますとおり、2026 年 7 月よりテナント設定のロールアウトが開始されました。2026 年 10 月以降には既定値の段階的な有効化、さらに 2027 年第 1 四半期初めにはサービスからの ODBC ドライバー削除の開始が予定されています。</p><p>今回は、ODBC ドライバーから ADBC ドライバーへの移行の概要、影響を受けるコネクタと今後のスケジュール、および事前に確認・実施いただきたい移行方法や注意事項についてご案内いたします。</p><span id="more"></span><div class="alert is-important"><p class="alert-title">重要</p><p>本記事は弊社公式ドキュメントの公開情報を元に構成しておりますが、</p><p>本記事編集時点と実際の機能に相違がある場合がございます。</p><p>最新情報につきましては、参考情報として記載しておりますドキュメントをご確認ください。</p></div><h2 id="目次"><a href="#目次" class="headerlink" title="目次"></a>目次</h2><ul><li><a href="#%E6%A6%82%E8%A6%81">概要</a></li><li><a href="#%E5%AF%BE%E8%B1%A1%E3%81%A8%E3%81%AA%E3%82%8B%E3%82%B3%E3%83%8D%E3%82%AF%E3%82%BF%E3%81%A8%E5%BD%B1%E9%9F%BF%E7%AF%84%E5%9B%B2">対象となるコネクタと影響範囲</a></li><li><a href="#%E7%A7%BB%E8%A1%8C%E3%82%B9%E3%82%B1%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB">移行スケジュール</a></li><li><a href="#%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AE%E9%81%B8%E6%8A%9E%E3%83%AB%E3%83%BC%E3%83%AB%E3%81%A8%E7%A7%BB%E8%A1%8C%E6%96%B9%E6%B3%95">ドライバーの選択ルールと移行方法</a><ul><li><a href="#1-%E6%8E%A5%E7%B6%9A%E3%81%94%E3%81%A8%E3%81%AE%E3%82%AA%E3%83%97%E3%83%88%E3%82%A4%E3%83%B3">1. 接続ごとのオプトイン</a></li><li><a href="#2-%E3%83%86%E3%83%8A%E3%83%B3%E3%83%88%E8%A8%AD%E5%AE%9A">2. テナント設定</a></li><li><a href="#3-%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9%E3%81%AE%E3%82%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%83%A9%E3%82%A4%E3%83%89">3. ワークスペースのオーバーライド</a></li></ul></li><li><a href="#%E6%8E%A8%E5%A5%A8%E3%81%95%E3%82%8C%E3%82%8B%E7%A7%BB%E8%A1%8C%E3%81%AE%E9%80%B2%E3%82%81%E6%96%B9%E3%81%A8%E6%A3%9A%E5%8D%B8%E3%81%97%E3%83%84%E3%83%BC%E3%83%AB">推奨される移行の進め方と棚卸しツール</a><ul><li><a href="#pq-adbc-advisor-%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%97%E3%81%9F%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9%E3%81%AE%E7%9B%A3%E6%9F%BB">pq-adbc-advisor を使用したワークスペースの監査</a></li></ul></li><li><a href="#%E7%A7%BB%E8%A1%8C%E6%99%82%E3%81%AE%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%85">移行時の注意事項</a><ul><li><a href="#%E3%82%AA%E3%83%B3%E3%83%97%E3%83%AC%E3%83%9F%E3%82%B9-%E3%83%87%E3%83%BC%E3%82%BF-%E3%82%B2%E3%83%BC%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A4%E7%B5%8C%E7%94%B1%E3%81%AE%E5%8B%95%E4%BD%9C">オンプレミス データ ゲートウェイ経由の動作</a></li><li><a href="#%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%E3%81%8A%E3%82%88%E3%81%B3%E5%8B%95%E4%BD%9C%E7%92%B0%E5%A2%83%E3%81%AE%E8%A6%81%E4%BB%B6">バージョンおよび動作環境の要件</a></li><li><a href="#%E4%B8%BB%E8%A6%81%E3%82%B3%E3%83%8D%E3%82%AF%E3%82%BF%E5%9B%BA%E6%9C%89%E3%81%AE%E8%80%83%E6%85%AE%E4%BA%8B%E9%A0%85">主要コネクタ固有の考慮事項</a></li></ul></li><li><a href="#%E3%81%8A%E3%82%8F%E3%82%8A%E3%81%AB">おわりに</a></li></ul><h2 id="概要"><a href="#概要" class="headerlink" title="概要"></a>概要</h2><p>Power BI および Microsoft Fabric では、これまで製品に組み込まれていたレガシ ODBC ドライバーから <a href="https://arrow.apache.org/docs/format/ADBC.html">Apache Arrow Database Connectivity (ADBC)</a> ドライバーへの移行が始まっています。Snowflake、Databricks、Google BigQuery などのサポート対象コネクタが移行の対象となります。</p><p>ADBC は、列指向のデータ形式である Apache Arrow データを操作するための標準インターフェイス群を提供する仕組みです。シリアル化やデータのコピーを伴わずに最小限のオーバーヘッドで処理できるため、大規模なデータを取得する場合に特に効率的となります。また、ADBC ドライバーにはメモリ安全性やガベージ コレクションなどのセキュリティ強化も組み込まれています。</p><p>なお、今回の移行の対象は、Power BI や Microsoft Fabric に付属している組み込み ODBC ドライバーを使用する一部のコネクタに限られます。汎用的な ODBC コネクタを使用して、別途ご自身でインストールされた ODBC ドライバーへ接続する動作は変更されませんのでご留意ください。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/transition-to-adbc">Power BI および Fabric での ODBC から ADBC ドライバーへの移行 - Power Query | Microsoft Learn</a></p></div><h2 id="対象となるコネクタと影響範囲"><a href="#対象となるコネクタと影響範囲" class="headerlink" title="対象となるコネクタと影響範囲"></a>対象となるコネクタと影響範囲</h2><p>組み込み ODBC ドライバーから代替ドライバーへ移行するコネクタの一覧は以下のとおりです。ほとんどのコネクタでは ADBC ドライバーへ置き換わりますが、Hive コネクタのみ廃止となる点にご注意ください。</p><table><thead><tr><th>コネクタ</th><th>従来のドライバー</th><th>移行後のドライバー</th></tr></thead><tbody><tr><td>Databricks</td><td>Simba Spark ODBC</td><td>Databricks ADBC</td></tr><tr><td>Azure Databricks</td><td>Simba Spark ODBC</td><td>Databricks ADBC</td></tr><tr><td>Dremio</td><td>Simba Drill ODBC</td><td>FlightSQL ADBC</td></tr><tr><td>Google BigQuery &#x2F; Google BigQuery (Microsoft Entra ID)</td><td>Simba Google BigQuery ODBC</td><td>BigQuery ADBC</td></tr><tr><td>Hive (Hive LLAP)</td><td>Simba Hive ODBC</td><td>廃止</td></tr><tr><td>Impala</td><td>Simba Impala ODBC</td><td>HiveServer2 ADBC</td></tr><tr><td>Snowflake</td><td>Simba Snowflake ODBC</td><td>Snowflake ADBC</td></tr><tr><td>Spark</td><td>Simba Spark ODBC</td><td>HiveServer2 ADBC</td></tr></tbody></table><p>特に、上記の対象コネクタを利用しており、次のいずれかに該当する環境では影響を受けます。</p><ul><li>クエリの接続定義で Implementation パラメーターを明示的に指定していない</li><li>組織全体で、対象コネクタの既定ドライバーを ADBC と ODBC のどちらにするかを一元的に管理したい</li></ul><p>既定値の切り替えは、セマンティック モデル、データフロー Gen2、ページ分割されたレポートなど、Power BI や Microsoft Fabric 上で接続を作成するあらゆる箇所に適用されます。</p><p>一方で、テナント設定およびワークスペースのオーバーライド設定はデータフロー Gen1 には影響しません。データフロー Gen1 で ADBC ドライバーを使用したい場合には、個別の M クエリに対して Implementation パラメーターに ”2.0” を明示的に追加する必要がありますのでご注意ください。</p><p>また、Hive (Hive LLAP) コネクタについては 2026 年 4 月から廃止プロセスが開始されており、非推奨となった後は Hive LLAP 経由の接続がサポートされなくなります。ご利用中の場合には、代替の接続方法への移行をご検討ください。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/transition-to-adbc#connectors-and-driver-changes">Power BI および Fabric での ODBC から ADBC ドライバーへの移行 - コネクタとドライバーの変更</a></p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/connectors/hive-llap">Hive LLAP - Power Query | Microsoft Learn</a></p></div><h2 id="移行スケジュール"><a href="#移行スケジュール" class="headerlink" title="移行スケジュール"></a>移行スケジュール</h2><p>公式ドキュメントで案内されている主な日程は以下のとおりです。これらのスケジュールはいずれも計画時点のものであり、ロールアウトの準備状況によって変更される場合がございます。</p><p><strong>2026 年 7 月</strong>: テナント設定の広範なロールアウトが開始されます。ワークスペースの動作はこのテナント設定を継承し、サポート対象のワークスペース管理者がオーバーライドすることができます。</p><p><strong>2026 年 10 月</strong>: ロールアウトの準備状況に応じて、テナント設定の既定値が段階的に有効化され始めます。</p><p><strong>2027 年第 1 四半期初め (予定)</strong>: ロールアウトの準備状況に応じて、サービス側からの組み込み ODBC ドライバーの削除が開始されます。これ以降も ODBC を維持する必要がある場合 (Implementation パラメーターに ”1.0” を指定している場合や、ワークスペース設定が ”オフ” の場合) は、オンプレミス データ ゲートウェイ経由でクエリを実行し続ける必要があります。</p><p><strong>2027 年春 (予定)</strong>: 対象となる組み込み ODBC ドライバーが、Power BI Desktop およびオンプレミス データ ゲートウェイに同梱されなくなる予定です。</p><p>各マイルストーンの適用前には、検証や移行作業を完了できるよう事前通知が提供される予定となっております。なお、ADBC への移行を完全にオプトアウトすることはできません。サービス側での削除後にオンプレミス データ ゲートウェイ経由で ODBC を使い続ける運用はあくまで一時的な延期であり、将来のゲートウェイからは ODBC ドライバー自体が削除される予定ですので、お早めの検証と移行をご計画ください。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/transition-to-adbc#key-dates">Power BI および Fabric での ODBC から ADBC ドライバーへの移行 - 主な日付</a></p></div><h2 id="ドライバーの選択ルールと移行方法"><a href="#ドライバーの選択ルールと移行方法" class="headerlink" title="ドライバーの選択ルールと移行方法"></a>ドライバーの選択ルールと移行方法</h2><p>対象コネクタの実行時に ADBC と ODBC のどちらのドライバーが使用されるかは、M クエリ内の Implementation パラメーターと、テナントおよびワークスペースの設定の組み合わせによって決まります。</p><p>M クエリ内で Implementation パラメーターを明示的に指定した場合、その指定は常にテナント設定やワークスペース設定の既定値よりも優先されます。具体的な判定ルールは以下のとおりです。</p><table><thead><tr><th>クエリおよび設定の状態</th><th>使用されるドライバー</th></tr></thead><tbody><tr><td>Implementation に ”2.0” を指定している</td><td>ADBC</td></tr><tr><td>Implementation の指定がなく、ワークスペース設定が ”オン” である</td><td>ADBC</td></tr><tr><td>Implementation に ”1.0” を指定している</td><td>ODBC</td></tr><tr><td>Implementation の指定がなく、ワークスペース設定が ”オフ” である</td><td>ODBC</td></tr></tbody></table><p>なお、テナント設定やワークスペース設定を変更しても、既存の M クエリ式そのものが書き換えられることはありません。ホスト名、ポート、各種オプションなどの接続パラメーターはそのまま保持され、実行時に選択されるドライバーのみが切り替わります。</p><p>ここからは、組織の要件や検証フェーズに応じて選択できる 3 つの移行方法をご紹介します。</p><h3 id="1-接続ごとのオプトイン"><a href="#1-接続ごとのオプトイン" class="headerlink" title="1. 接続ごとのオプトイン"></a>1. 接続ごとのオプトイン</h3><p>個別の接続ごとにご自身のペースで ADBC を検証したい場合には、M クエリのソース ステップに Implementation パラメーターとして ”2.0” を追加します。</p><p>Power BI Desktop で既存のクエリを ADBC に切り替える手順は以下のとおりです。検証時は、事前に .pbix ファイルを複製し、切り替え前の行数や列のデータ型、更新時間を記録しておくことをおすすめします。</p><ol><li><p>最新の 64 ビット版 Power BI Desktop で対象のレポートを開き、[ホーム] タブから [データの変換] を選択します。</p><div align="center"><img src="pbi_odbc_to_adbc_01.png"></div></li><li><p>Power Query エディターで対象のクエリを選択し、[ホーム] &gt; [詳細エディター] を選択します。</p><div align="center"><img src="pbi_odbc_to_adbc_02.png"></div></li><li><p>ソース ステップのオプション レコードに Implementation パラメーターを追加、または ”1.0” から ”2.0” へ変更します。</p><div align="center"><img src="pbi_odbc_to_adbc_03.png"></div></li><li><p>[完了] を選択し、各適用済みステップでエラーが発生しないことを確認します。</p></li><li><p>同じデータ ソースを参照している他のクエリにも同様の変更を行い、[閉じて適用] を選択してデータを更新します。</p></li></ol><p>例えば、 Snowflake コネクタにおける M クエリの指定例は以下のとおりです。</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Source = Snowflake.Databases(&quot;&lt;サーバー名&gt;.snowflakecomputing.com&quot;, &quot;CONTOSO_WH&quot;, [Implementation=&quot;2.0&quot;])</span><br></pre></td></tr></table></figure><p>Power BI Desktop には、既存のクエリに対して ADBC を一括で切り替えるファイル単位のオプションはありませんので、詳細エディターで M クエリを編集いただく必要があります。</p><p>なお、検証時に問題が発生した場合には、ODBC ドライバーが廃止されるまでの間であれば、Implementation の値を ”1.0” に戻すか指定を削除することで ODBC に切り戻すことができます。ただし、Snowflake コネクタでキー ペア認証を使用している場合には、この設定にかかわらず常に ADBC ドライバーが使用されますのでご注意ください。</p><h3 id="2-テナント設定"><a href="#2-テナント設定" class="headerlink" title="2. テナント設定"></a>2. テナント設定</h3><p>組織全体の既定ドライバーを一元的に制御したい場合には、管理ポータルのテナント設定を使用します。</p><p>管理ポータルへは、管理者アカウントで Power BI Service または Microsoft Fabric にサインインし、画面右上の [設定] &gt; [管理ポータル] からアクセスします。[テナント設定] の [統合設定] 配下に、以下の設定項目が用意されています。</p><ul><li>[ユーザーは、Apache Arrow データベース接続 (ADBC) を使用してデータ ソースに接続できます]<div align="center"><img src="pbi_odbc_to_adbc_04.png"></div></li></ul><p>設定の選択肢による動作の違いは以下のとおりです。</p><ul><li><strong>無効</strong> (既定値): 従来の ODBC ドライバーが既定のオプションとして選択されます。</li><li><strong>有効</strong>: 新しい ADBC ドライバーが既定のオプションとして選択されます。</li></ul><p>また、このテナント設定は、テナント内の各接続タイプにおける接続テストの動作も制御します。なお、本テナント設定およびワークスペース コントロールは段階的に有効化されているため、一部のテナントではまだ表示されない場合がございます。</p><h3 id="3-ワークスペースのオーバーライド"><a href="#3-ワークスペースのオーバーライド" class="headerlink" title="3. ワークスペースのオーバーライド"></a>3. ワークスペースのオーバーライド</h3><p>テナント設定はワークスペース単位へ委任することができます。ワークスペース管理者が個別の M クエリを書き換えることなく既定値をオーバーライドできるため、1 つのワークスペースを ADBC の検証用とし、別のワークスペースを ODBC のまま維持して動作を比較することが可能です。</p><p>ワークスペース単位でオーバーライドする場合には、ワークスペースの設定 &gt; Delegated Settings から [ユーザーは、Apache Arrow データベース接続 (ADBC) を使用してデータ ソースに接続できます] の設定を変更します。</p><div align="center"><img src="pbi_odbc_to_adbc_05.png"></div><p>全社展開の前にパイロット ワークスペースで ADBC を有効化し、主要なセマンティック モデルやデータフロー Gen2 の更新動作を検証しておくことで、本番環境への影響を最小限に抑えることができます。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/transition-to-adbc#workspace-override">Power BI および Fabric での ODBC から ADBC ドライバーへの移行 - ワークスペースのオーバーライド</a></p></div><h2 id="推奨される移行の進め方と棚卸しツール"><a href="#推奨される移行の進め方と棚卸しツール" class="headerlink" title="推奨される移行の進め方と棚卸しツール"></a>推奨される移行の進め方と棚卸しツール</h2><p>公式ドキュメントでは、以下の手順に沿って段階的に移行を進めることが推奨されています。</p><ol><li>pq-adbc-advisor を使用してワークスペースを監査し、従来の ODBC ドライバーに固定されている接続の棚卸しとリスク分類を行います。</li><li>パイロット ワークスペースを選定し、ワークスペースのオーバーライドで ADBC を有効化して、クラウド接続経由で主要なアイテムの更新を検証します。</li><li>最新の Power BI Desktop をインストールし、既存クエリを ADBC に切り替えたうえで、ODBC 実行時と行数・列のデータ型・更新時間を比較します。</li><li>早期に検証したい重要な接続については、Implementation パラメーターに ”2.0” を指定して接続単位でオプトインします。</li><li>検証が完了したら、テナント レベルで既定値を ADBC へ切り替えるタイミングを決定します。</li></ol><h3 id="pq-adbc-advisor-を使用したワークスペースの監査"><a href="#pq-adbc-advisor-を使用したワークスペースの監査" class="headerlink" title="pq-adbc-advisor を使用したワークスペースの監査"></a>pq-adbc-advisor を使用したワークスペースの監査</h3><p>移行作業を始める前に、どのアイテムが従来の ODBC ドライバーに依存しているかを把握することが重要です。Microsoft が提供する pq-adbc-advisor は、読み取り専用の Microsoft Fabric ノートブックとして動作し、ワークスペース内のセマンティック モデル、データフロー Gen2、データ パイプラインをスキャンして影響レポートを出力します。</p><p>影響レポートでは、検出された各アイテムが以下の 3 つのリスク区分に分類されます。</p><table><thead><tr><th>リスク区分</th><th>意味</th><th>推奨される対応</th></tr></thead><tbody><tr><td>失敗します (Will fail)</td><td>M クエリが Implementation に ”1.0” を固定指定しており、ゲートウェイにもバインドされていないため、サービス側の切り替え時に更新が停止します。</td><td>ソース ステップから Implementation の ”1.0” 指定を削除するか、切り替え前にゲートウェイへバインドします。</td></tr><tr><td>レビューが必要 (Needs review)</td><td>ODBC に固定されているがゲートウェイにバインドされている場合、または ADBC でそのまま解釈できない生の DSN 文字列を M 式で組み立てている場合に該当します。</td><td>アイテムの複製を作成して ADBC パスでの動作を検証します。標準コネクタで対応できない DSN 文字列のケースについては、アクセラレータの案内をご確認ください。</td></tr><tr><td>準備完了 (Ready)</td><td>すでに ADBC (”2.0”) を指定しているか、バージョン固定がなくテナント設定の切り替えでそのまま移行できる状態です。</td><td>対応は不要です。切り替え後に再スキャンして結果を確認します。</td></tr></tbody></table><p>pq-adbc-advisor は、<a href="https://github.com/microsoft/fabric-toolbox/tree/main/accelerators/pq-adbc-advisor">Microsoft Fabric Toolbox (pq-adbc-advisor)</a> で公開されているスターター ノートブックから簡単に実行できます。手順は以下のとおりです。</p><ol><li>リポジトリからスターター ノートブック (pq-adbc-advisor-starter.ipynb) をダウンロードし、対象の Fabric ワークスペースにインポートします。</li><li>監査対象のワークスペースにノートブックをアタッチします。</li><li>ノートブックのセルを上から順に実行します。セッションに pq-adbc-advisor がインストールされ、ワークスペースのスキャン結果が影響レポートとして画面に表示されます。既定のレイクハウスをアタッチしている場合には、レポートの HTML コピーも保存されます。<div align="center"><img src="pbi_odbc_to_adbc_06.png"></div></li><li>レポートの内容をもとに、該当するアイテムの M クエリや構成を修正します。</li><li>修正後にノートブックを再実行します。初回のスキャン結果を基準とした解消数の差分が表示されるため、対応の進捗を確認できます。</li></ol><p>なお、管理者権限をお持ちの場合には、Fabric 管理者 Scanner API を用いてテナント内のすべてのワークスペースを一括スキャンする方法もアクセラレータ内で案内されています。中規模のテナントでは、テナント全体のスキャンに通常 15 分から 30 分程度かかります。</p><p>このツールは読み取り専用であり、M クエリを自動で書き換えたり、自動でデータ更新を実行したりすることはありません。また、M コード、アイテム名、エンドポイント URL、資格情報、エラー メッセージ本文がワークスペースの外部に送信されることはありません。ただし、導入状況の把握のため、SHA-256 でハッシュ化された識別子を用いた匿名カウントのテレメトリのみ送信されます。テレメトリはアクセラレータの手順に従って無効化することも可能です。</p><p>この影響レポートは最終監査ではなく、対応対象を把握するための出発点となる診断ツールとして位置づけられています。重要度の高い本番レポートについては、本番環境を切り替える前に必ずアイテムの複製上で ADBC の動作をご検証ください。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/transition-to-adbc#audit-your-workspace-with-pq-adbc-advisor">Power BI および Fabric での ODBC から ADBC ドライバーへの移行 - pq-adbc-advisor を使用してワークスペースを監査する</a></p></div><h2 id="移行時の注意事項"><a href="#移行時の注意事項" class="headerlink" title="移行時の注意事項"></a>移行時の注意事項</h2><p>実際に ADBC への検証や移行を進める際には、以下の点にご注意ください。</p><h3 id="オンプレミス-データ-ゲートウェイ経由の動作"><a href="#オンプレミス-データ-ゲートウェイ経由の動作" class="headerlink" title="オンプレミス データ ゲートウェイ経由の動作"></a>オンプレミス データ ゲートウェイ経由の動作</h3><p>テナント設定およびワークスペースのオーバーライド設定は、クラウド サービス上で実行される更新パスにのみ適用されます。オンプレミス データ ゲートウェイ経由でルーティングされるクエリでは、ゲートウェイに同梱されているドライバー (現時点では対象コネクタの ODBC ドライバー) が引き続き使用されます。</p><p>したがって、テナント設定やワークスペース設定を有効にしても、ゲートウェイ経由の更新は自動的には ADBC に切り替わりません。ADBC の動作をエンドツーエンドで検証する場合には、ゲートウェイ経由ではなくクラウド接続を使用してテストを行ってください。</p><p>また、オンプレミス データ ゲートウェイ経由で ODBC を使い続けることは永続的な回避策ではありません。2027 年春にはゲートウェイからも対象 ODBC ドライバーが同梱されなくなる予定であり、旧バージョンに固定したゲートウェイもやがてサポート対象外となります。ゲートウェイのアップグレード計画と合わせて ADBC の検証を進めてください。</p><h3 id="バージョンおよび動作環境の要件"><a href="#バージョンおよび動作環境の要件" class="headerlink" title="バージョンおよび動作環境の要件"></a>バージョンおよび動作環境の要件</h3><p>ADBC 実装を利用する場合には、Power BI Desktop およびオンプレミス データ ゲートウェイのバージョン要件を満たす必要があります。</p><ul><li>Power BI Desktop の ADBC 実装 (Snowflake、Google BigQuery 等) は 64 ビット版のみサポートされており、32 ビット版では動作しません。</li><li>オンプレミス データ ゲートウェイを使用する場合、コネクタごとに最小サポート バージョンが定められています。Snowflake 実装 2.0 は 2025 年 1 月リリース以降、Google BigQuery は 2025 年 5 月リリース以降、Google BigQuery (Microsoft Entra ID) は 2025 年 7 月リリース以降が必要です。</li><li>Azure Databricks の ADBC ドライバーを使用する場合、Power BI Desktop は 2.145.1105.0 以降が必要です。また、Databricks コネクタ (AWS) の ADBC ドライバーは 2026 年 10 月 15 日時点で一般提供されています。</li></ul><p>最新の不具合修正や機能改善を取り込むため、Power BI Desktop およびオンプレミス データ ゲートウェイは最新版へ更新したうえで検証することをおすすめします。</p><h3 id="主要コネクタ固有の考慮事項"><a href="#主要コネクタ固有の考慮事項" class="headerlink" title="主要コネクタ固有の考慮事項"></a>主要コネクタ固有の考慮事項</h3><p>コネクタごとに、ODBC から ADBC へ切り替える際の固有の仕様や注意点があります。ご利用中のコネクタについては、必ず個別の公式ドキュメントも併せてご確認ください。</p><ul><li>Snowflake: <ul><li>NUMBER(38,0) のデータ型精度は UseHighPrecision オプションで制御できます。また、1677 年より前または 2262 年より後のタイムスタンプを扱う場合には、DateTimePrecision オプションで ”microseconds” の指定をご検討ください。</li><li>プロキシ設定は環境変数を使用します。</li><li>2026 年 11 月時点で count distinct を含むクエリやメモリ使用量の増加に関する既知の問題がドキュメントに記載されているため、移行前に最新状況をご確認ください。</li></ul></li><li>Azure Databricks &#x2F; Databricks:<ul><li>1 つのセマンティック モデル内では使用するドライバーの種類を ADBC または ODBC のいずれか 1 つに統一する必要があります。</li><li>ワークスペースのストレージ アカウントでファイアウォールが有効な場合には注意が必要です。</li><li>CloudFetch を維持するには仮想ネットワーク データ ゲートウェイまたはオンプレミス データ ゲートウェイを構成してください。あるいは、EnableQueryResultDownload&#x3D;0 で CloudFetch を無効化することも可能です。</li></ul></li><li>Google BigQuery &#x2F; Google BigQuery (Microsoft Entra ID): <ul><li>ADBC では ODBC とは異なる BigQuery API を使用するため、環境によっては追加のアクセス許可が必要となる場合があります。</li><li>現時点の既知の制限としてリレーションシップはサポートされていません。</li></ul></li></ul><div class="alert is-info"><p class="alert-title">Note</p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/connectors/snowflake">Snowflake - Power Query | Microsoft Learn</a></p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/connectors/databricks-azure">Azure Databricks - Power Query | Microsoft Learn</a></p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/connectors/databricks">Databricks - Power Query | Microsoft Learn</a></p><p>参考# <a href="https://learn.microsoft.com/ja-jp/azure/databricks/partners/bi/power-bi/adbc">Power BI 用に ADBC または ODBC ドライバーを構成する - Azure Databricks | Microsoft Learn</a></p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/connectors/google-bigquery">Google BigQuery - Power Query | Microsoft Learn</a></p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/connectors/google-bigquery-aad">Google BigQuery (Microsoft Entra ID) - Power Query | Microsoft Learn</a></p><p>参考# <a href="https://learn.microsoft.com/ja-jp/power-query/connectors/impala-database">Impala データベース - Power Query | Microsoft Learn</a></p></div><h2 id="おわりに"><a href="#おわりに" class="headerlink" title="おわりに"></a>おわりに</h2><p>今回は Power BI および Microsoft Fabric における ODBC ドライバーから ADBC ドライバーへの移行についてご案内いたしました。2027 年第 1 四半期初めからのサービス側での ODBC ドライバー削除、および 2027 年春の Power BI Desktop やゲートウェイからの同梱終了に向けて、段階的な切り替えが進められています。</p><p>pq-adbc-advisor を用いた対象アイテムの棚卸しや、パイロット ワークスペース・接続単位でのオプトインを活用し、ぜひお早めに ADBC での動作検証と移行をご検討いただけますと幸いです。最新のスケジュールや各コネクタの既知の問題につきましては、参考情報として記載した公式ドキュメントをあわせてご確認ください。</p><p>以上、本ブログが少しでも皆さまのお役に立てますと幸いでございます。</p>]]>
+    </content>
+    <id>https://jpbap-sqlbi.github.io/blog/powerbi/pbi_odbc_to_adbc/</id>
+    <link href="https://jpbap-sqlbi.github.io/blog/powerbi/pbi_odbc_to_adbc/"/>
+    <published>2026-12-06T15:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>こんにちは、Power BI サポート チームの亀田です。</p>
+<p>Power BI および Microsoft Fabric では、対象コネクタの組み込み ODBC ドライバーから、Apache Arrow Database Connectivity (以下 ADBC) ドライバーへの移行が進められています。<a href="https://learn.microsoft.com/ja-jp/power-query/transition-to-adbc">Power BI および Fabric での ODBC から ADBC ドライバーへの移行</a> で案内されておりますとおり、2026 年 7 月よりテナント設定のロールアウトが開始されました。2026 年 10 月以降には既定値の段階的な有効化、さらに 2027 年第 1 四半期初めにはサービスからの ODBC ドライバー削除の開始が予定されています。</p>
+<p>今回は、ODBC ドライバーから ADBC ドライバーへの移行の概要、影響を受けるコネクタと今後のスケジュール、および事前に確認・実施いただきたい移行方法や注意事項についてご案内いたします。</p>]]>
+    </summary>
+    <title>Power BI および Microsoft Fabric における ODBC から ADBC ドライバーへの移行について</title>
+    <updated>2026-12-06T18:51:32.572Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Japan Power BI Team</name>
@@ -35,7 +59,7 @@
 <p>本記事は、<strong>サポートから依頼された情報の確認・採取に使う手順集</strong>です。下の一覧から必要な項目へ移動できます。組織内の担当者へ採取を依頼する際にもご活用ください。</p>]]>
     </summary>
     <title>Power BI サポートから依頼された情報の確認・採取方法</title>
-    <updated>2026-10-30T14:54:48.843Z</updated>
+    <updated>2026-12-06T18:51:32.976Z</updated>
   </entry>
   <entry>
     <author>
@@ -62,7 +86,7 @@
 <p>本ブログでは、Power BI に関連する各種 MCP サーバーをはじめ、スキルやツールの役割と導入方法についてご紹介いたします。</p>]]>
     </summary>
     <title>Power BI MCP と Power BI Agentic の全体像</title>
-    <updated>2026-10-30T14:54:48.364Z</updated>
+    <updated>2026-12-06T18:51:32.563Z</updated>
   </entry>
   <entry>
     <author>
@@ -85,7 +109,7 @@
 <p>増分スキャン、Fabric Data Factory による定期実行、削除済みアイテムの反映などは、第 2 回の記事で説明します。</p>]]>
     </summary>
     <title>Scanner API と Microsoft Fabric を使用してテナントのメタデータを確認する ① フル スキャンと Power BI レポート</title>
-    <updated>2026-10-30T14:54:48.733Z</updated>
+    <updated>2026-12-06T18:51:32.881Z</updated>
   </entry>
   <entry>
     <author>
@@ -107,7 +131,7 @@
 <p>Power BI &#x2F; Microsoft Fabric のお問い合わせでは、「緊急度Aで起票したほうがよいか」「通常対応でよいか」で迷われるケースが多くございます。本記事では、実際の傾向をもとに、判断の目安と起票時のポイントをわかりやすくご紹介いたします。</p>]]>
     </summary>
     <title>緊急度 A で寄せられるケースと、緊急対応・通常対応の判断ポイント</title>
-    <updated>2026-10-30T14:54:48.168Z</updated>
+    <updated>2026-12-06T18:51:32.403Z</updated>
   </entry>
   <entry>
     <author>
@@ -117,8 +141,8 @@
     <category term="Microsoft Fabric" scheme="https://jpbap-sqlbi.github.io/blog/tags/Microsoft-Fabric/"/>
     <category term="データフロー" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%95%E3%83%AD%E3%83%BC/"/>
     <category term="Dataflow" scheme="https://jpbap-sqlbi.github.io/blog/tags/Dataflow/"/>
-    <category term="Dataflow Gen2" scheme="https://jpbap-sqlbi.github.io/blog/tags/Dataflow-Gen2/"/>
     <category term="Dataflow Gen1" scheme="https://jpbap-sqlbi.github.io/blog/tags/Dataflow-Gen1/"/>
+    <category term="Dataflow Gen2" scheme="https://jpbap-sqlbi.github.io/blog/tags/Dataflow-Gen2/"/>
     <category term="Data Factory" scheme="https://jpbap-sqlbi.github.io/blog/tags/Data-Factory/"/>
     <category term="移行" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E7%A7%BB%E8%A1%8C/"/>
     <category term="Migration" scheme="https://jpbap-sqlbi.github.io/blog/tags/Migration/"/>
@@ -135,7 +159,7 @@
 <p>本ブログでは、アナウンスの要点やデータフロー Gen1 のサポートについてご案内いたします。 </p>]]>
     </summary>
     <title>データフロー Gen1 の廃止について</title>
-    <updated>2026-10-30T14:54:48.183Z</updated>
+    <updated>2026-12-06T18:51:32.416Z</updated>
   </entry>
   <entry>
     <author>
@@ -160,7 +184,7 @@
 <p>本記事では、Power BI Service と Power BI Desktop でカスタム ビジュアルの利用を制御する方法、および管理ポータルの [組織の視覚化] から、特定のカスタム ビジュアルを組織内のユーザーに利用可能にする方法についてご紹介します。</p>]]>
     </summary>
     <title>Power BI でカスタム ビジュアルの利用を制御する方法</title>
-    <updated>2026-10-30T14:54:48.168Z</updated>
+    <updated>2026-12-06T18:51:32.403Z</updated>
   </entry>
   <entry>
     <author>
@@ -180,7 +204,7 @@
 <p>今後も新しい記事が作成され次第、随時ブログを更新してまいりますので、皆様のお役に立てるよう努めます。引き続きご支援のほど、よろしくお願いいたします。</p>]]>
     </summary>
     <title>Power BI ブログ更新情報</title>
-    <updated>2026-10-30T14:54:48.065Z</updated>
+    <updated>2026-12-06T18:51:32.316Z</updated>
   </entry>
   <entry>
     <author>
@@ -210,7 +234,7 @@
 <p>本ブログでは、監査ログを活用して有償ライセンスが必要な操作を行っているユーザーを特定する方法をご紹介いたします。未使用ライセンスの把握やコスト最適化にお役立てください。</p>]]>
     </summary>
     <title>監査ログを活用した Power BI 有償ライセンスの利用状況確認方法</title>
-    <updated>2026-10-30T14:54:48.712Z</updated>
+    <updated>2026-12-06T18:51:32.863Z</updated>
   </entry>
   <entry>
     <author>
@@ -218,9 +242,9 @@
     </author>
     <category term="Power BI" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI/"/>
     <category term="Power BI Desktop" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-Desktop/"/>
+    <category term="Power BI サービス" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/"/>
     <category term="オンプレミス データ ゲートウェイ" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%AA%E3%83%B3%E3%83%97%E3%83%AC%E3%83%9F%E3%82%B9-%E3%83%87%E3%83%BC%E3%82%BF-%E3%82%B2%E3%83%BC%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A4/"/>
     <category term="セマンティック モデル" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%BB%E3%83%9E%E3%83%B3%E3%83%86%E3%82%A3%E3%83%83%E3%82%AF-%E3%83%A2%E3%83%87%E3%83%AB/"/>
-    <category term="Power BI サービス" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/"/>
     <category term="トラブルシューティング" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0/"/>
     <category term="Semantic model" scheme="https://jpbap-sqlbi.github.io/blog/tags/Semantic-model/"/>
     <category term="データ更新" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%83%87%E3%83%BC%E3%82%BF%E6%9B%B4%E6%96%B0/"/>
@@ -239,7 +263,7 @@
 <p>本ブログでは、セマンティック モデルの更新エラーが発生した際にまず確認いただきたいこと、暫定的な対処方法、ゲートウェイ利用時の切り分け手順、およびサポートへお問い合わせいただく際にご提供いただきたい情報についてご紹介いたします。</p>]]>
     </summary>
     <title>セマンティック モデルの更新エラーが発生した際に確認すべきこと</title>
-    <updated>2026-10-30T14:54:48.750Z</updated>
+    <updated>2026-12-06T18:51:32.895Z</updated>
   </entry>
   <entry>
     <author>
@@ -262,7 +286,7 @@
  </br>]]>
     </summary>
     <title>Power BI の新しいレポートフォーマット PBIR について</title>
-    <updated>2026-10-30T14:54:48.513Z</updated>
+    <updated>2026-12-06T18:51:32.693Z</updated>
   </entry>
   <entry>
     <author>
@@ -286,7 +310,7 @@
 <p>本記事では、 Power BI における 各Copilot 機能の種類や位置づけを整理し、利用にあたって必要となるライセンスや前提条件についてまとめました。<br>Power BIでCopilotの導入を検討している方や、どの機能が自社環境で利用可能なのかを整理したい方の参考になれば幸いです。</p>]]>
     </summary>
     <title>Power BI の Copilot 機能</title>
-    <updated>2026-10-30T14:54:48.149Z</updated>
+    <updated>2026-12-06T18:51:32.388Z</updated>
   </entry>
   <entry>
     <author>
@@ -307,15 +331,15 @@
 <p>本ブログでは、こうした背景を踏まえ、Power BI &#x2F; Microsoft Fabric における代表的な管理者ロールそれぞれの管理対象を整理してご紹介いたします。 </p>]]>
     </summary>
     <title>Power BI の管理者ロールについて</title>
-    <updated>2026-10-30T14:54:48.054Z</updated>
+    <updated>2026-12-06T18:51:32.308Z</updated>
   </entry>
   <entry>
     <author>
       <name>Japan Power BI Team</name>
     </author>
     <category term="Power BI" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI/"/>
-    <category term="セマンティック モデル" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%BB%E3%83%9E%E3%83%B3%E3%83%86%E3%82%A3%E3%83%83%E3%82%AF-%E3%83%A2%E3%83%87%E3%83%AB/"/>
     <category term="Power BI サービス" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/"/>
+    <category term="セマンティック モデル" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%BB%E3%83%9E%E3%83%B3%E3%83%86%E3%82%A3%E3%83%83%E3%82%AF-%E3%83%A2%E3%83%87%E3%83%AB/"/>
     <category term="Microsoft Fabric" scheme="https://jpbap-sqlbi.github.io/blog/tags/Microsoft-Fabric/"/>
     <category term="ワークスペースID" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9ID/"/>
     <content>
@@ -329,7 +353,7 @@
 <p>Microsoft Fabric で新しく利用できるようになった認証方式として、ワークスペース ID があります。ワークスペース ID は、Microsoft Fabric 内のワークスペースに関連付けられたサービス プリンシパルで、信頼されたワークスペース アクセスを通じてファイアウォールが有効な Azure Data Lake Storage Gen2 (以降 ADLS Gen2) アカウントへの接続が可能です。今回は、ワークスペース ID を利用した信頼されたワークスペース アクセスで ADLS Gen2 に接続する方法をご紹介します。</p>]]>
     </summary>
     <title>ワークスペース ID と信頼されたワークスペース アクセス</title>
-    <updated>2026-10-30T14:54:47.917Z</updated>
+    <updated>2026-12-06T18:51:32.194Z</updated>
   </entry>
   <entry>
     <author>
@@ -354,7 +378,7 @@
 <p>本ブログでは、「共有可能なクラウド接続と個人用クラウド接続」の違いや使用例についてご紹介します。</p>]]>
     </summary>
     <title>共有可能なクラウド接続と個人用クラウド接続</title>
-    <updated>2026-10-30T14:54:48.830Z</updated>
+    <updated>2026-12-06T18:51:32.965Z</updated>
   </entry>
   <entry>
     <author>
@@ -376,7 +400,7 @@
 <p>Update: 2025&#x2F;11&#x2F;28<br>アンケートフォームのリンクが切れていたため、新しく作り直しました。</p>]]>
     </summary>
     <title>【ご協力のお願い】Microsoft Japan CSS Power BI Blog ご利用に関するアンケート</title>
-    <updated>2026-10-30T14:54:48.067Z</updated>
+    <updated>2026-12-06T18:51:32.318Z</updated>
   </entry>
   <entry>
     <author>
@@ -397,7 +421,7 @@
 <p>本ブログでは、セキュリティリスクを防ぐために特に重要な設定を、シナリオ別に紹介します。</p>]]>
     </summary>
     <title>Power BI 利用時に考慮すべき主要なセキュリティ設定</title>
-    <updated>2026-10-30T14:54:48.745Z</updated>
+    <updated>2026-12-06T18:51:32.890Z</updated>
   </entry>
   <entry>
     <author>
@@ -420,7 +444,7 @@
 <p>本記事では、Power BIでCopilot を安心してご利用いただくために、データの処理の流れと、管理者がCopilotの利用を制限する方法について説明し、最後によくある質問をまとめました。 </p>]]>
     </summary>
     <title>Copilotのセキュリティと使用制限方法</title>
-    <updated>2026-10-30T14:54:48.156Z</updated>
+    <updated>2026-12-06T18:51:32.393Z</updated>
   </entry>
   <entry>
     <author>
@@ -443,7 +467,7 @@
       <![CDATA[<p>こんにちは、Power BI サポート チームの呂です。<br>Power BI でコンテンツを共有する際には、共有リンクや埋め込みで「開くときの初期表示」を制御したいことがあります。たとえば、営業チーム向けには担当エリアに絞り込んだ状態で開き、経営層向けには全体の KPI を表示させる、といった使い分けです。<br>こうした要件に応える機能の一つが URL フィルターです。この記事では、その基本的な構文と注意点、さらに実務で役立つ活用ポイントを解説します。</p>]]>
     </summary>
     <title>URL フィルターの使い方</title>
-    <updated>2026-10-30T14:54:48.875Z</updated>
+    <updated>2026-12-06T18:51:33.002Z</updated>
   </entry>
   <entry>
     <author>
@@ -463,29 +487,6 @@
 <p>2025 年 3 月版以降の Power BI Desktop &#x2F; Power BI Report Server 向けの Power BI Desktop では CPU で AVX  (Advanced Vector Extensions)  命令がサポートされている必要があります。サポートされていない CPU では予期しない動作となる場合がございますので、この変更についてご案内いたします。</p>]]>
     </summary>
     <title>2025 年 3 月版以降の Power BI Desktop では CPU で AVX 命令がサポートされている必要があります</title>
-    <updated>2026-10-30T14:54:47.698Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Japan Power BI Team</name>
-    </author>
-    <category term="Power BI" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI/"/>
-    <category term="Power BI Desktop" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-Desktop/"/>
-    <category term="アナウンス" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%A2%E3%83%8A%E3%82%A6%E3%83%B3%E3%82%B9/"/>
-    <category term="Power BI サービス" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/"/>
-    <category term="Premium" scheme="https://jpbap-sqlbi.github.io/blog/tags/Premium/"/>
-    <category term="AI" scheme="https://jpbap-sqlbi.github.io/blog/tags/AI/"/>
-    <content>
-      <![CDATA[<p>こんにちは、Power BI サポート チームの亀田です。</p><p><a href="https://powerbi.microsoft.com/en-us/blog/cognitive-services-and-azure-ml-for-dataflows-will-be-fully-retired-by-september-15th-2025/">Cognitive services and Azure ML will be fully retired by September 15th, 2025 | Microsoft Power BI Blog | Microsoft Power BI</a> でアナウンスがされておりますとおり、Power BI の Premium 機能として提供されていた Cognitive service と Azure ML を利用する AI 機能が 2025 年 9 月 15 日以降利用できなくなります。機能の廃止に伴い、 2025 年 8 月 11 日よりこれらの AI 機能を利用した セマンティック モデルを新しく作成することはできません。今回はこれらの機能を利用しているユーザーが必要な対応についてご案内いたします。</p><span id="more"></span><div class="alert is-important"><p class="alert-title">重要</p><p>本記事は弊社公式ドキュメントの公開情報を元に構成しておりますが、　　</p><p>本記事編集時点と実際の機能に相違がある場合がございます。</p><p>最新情報につきましては、参考情報として記載しておりますドキュメントをご確認ください。</p></div><h2 id="AI-機能の廃止について"><a href="#AI-機能の廃止について" class="headerlink" title="AI 機能の廃止について"></a>AI 機能の廃止について</h2><p>冒頭でご案内しました Power BI Blog <a href="https://powerbi.microsoft.com/en-us/blog/cognitive-services-and-azure-ml-for-dataflows-will-be-fully-retired-by-september-15th-2025/">Cognitive services and Azure ML will be fully retired by September 15th, 2025 | Microsoft Power BI Blog | Microsoft Power BI</a> で今回廃止の対象となった Cognitive service と Azure ML は Power BI Premium 容量や Power BI Premium Per User のライセンス保有ユーザーが利用できた Premium 機能の一つです。Power Query 内でユーザーが用意したデータを利用してキー フレーズ抽出や感情分析などを行うことができました。本変更は、拡張性や柔軟性向上を求めるユーザーからのフィードバックに基づき決定されました。</p><h2 id="影響を受ける機能"><a href="#影響を受ける機能" class="headerlink" title="影響を受ける機能"></a>影響を受ける機能</h2><p>影響を受ける機能は Cognitive service  および Azure ML です。</p><ul><li><p>Cognitive Services </p><ul><li>感情分析</li><li>キーフレーズ抽出</li><li>言語検出 </li><li>画像タグ付け</li></ul></li><li><p>Azure ML </p><ul><li>Power Query から Azure ML モデルへのアクセス</li></ul></li></ul><h2 id="スケジュール"><a href="#スケジュール" class="headerlink" title="スケジュール"></a>スケジュール</h2><p><strong>2025年8月11日</strong>: 新規モデルの作成停止</p><ul><li>Cognitive Servicesを使用した新しいモデルの作成ができなくなります。<br>利用しようとした場合にはエラーが発生します。<div align="center"><img src="Retirement-CognitiveServices-and-AzureML_03.png"></div>  </li><li>既存モデルの更新は 9 月 15 日 まで引き続き可能です。</li></ul><p><strong>2025年9月15日</strong>: 完全廃止</p><ul><li>Cognitive ServicesとAzure MLを使用するすべての機能が利用不可になり、既存モデルの更新が失敗するようになります。</li></ul><h2 id="必要な対応"><a href="#必要な対応" class="headerlink" title="必要な対応"></a>必要な対応</h2><p>セマンティック モデル内で Cognitive service  および Azure ML を利用している場合には 9 月 15 日以降セマンティック モデルの更新が失敗するようになりますので、セマンティック モデル内のクエリから利用しているステップを削除する必要があります。削除手順は以下の通りです。</p><ol><li>セマンティック モデルを Power BI Service からダウンロードし、Power BI Desktop で [データの変換] を選択し Power Query を開きます。</li></ol>  <div align="center">  <img src="Retirement-CognitiveServices-and-AzureML_01.png">  </div> 2. [適用したステップ] から Cognitive service  および Azure ML を利用しているステップを削除します。  <div align="center">  <img src="Retirement-CognitiveServices-and-AzureML_02.png">  </div> <p>データフローを利用している場合など、 Power BI Service 内で利用できる Power Query Online の場合でも同様の手順で Cognitive service  および Azure ML を含むステップを削除します。 </p><p>引き続き AI 機能を利用したい場合には、現時点でプレビュー機能ではございますが、 Microsoft Fabric で利用できる AI 機能がございますので、こちらのご利用をご検討ください。<br>参考# <a href="https://learn.microsoft.com/ja-jp/fabric/data-science/ai-services/ai-services-overview">Fabric の Azure AI サービスを使用する - Microsoft Fabric | Microsoft Learn</a><br>参考# <a href="https://learn.microsoft.com/ja-jp/fabric/data-science/automated-machine-learning-fabric">Fabric の AutoML の概念 (プレビュー) - Microsoft Fabric | Microsoft Learn</a></p><h2 id="おわりに"><a href="#おわりに" class="headerlink" title="おわりに"></a>おわりに</h2><p>今回は Cognitive service と Azure ML の廃止についてご案内いたしました。2019 年 6 月 10 日に本機能が GA されてからおおよそ 6 年間、ご利用いただいた皆さまには感謝申し上げます。引き続き Microsoft Fabric の AI 機能をご利用いただけますと幸いです。</p><p>以上、本ブログが少しでも皆さまのお役に立てますと幸いでございます。</p>]]>
-    </content>
-    <id>https://jpbap-sqlbi.github.io/blog/powerbi/Retirement-CognitiveServices-and-AzureML/</id>
-    <link href="https://jpbap-sqlbi.github.io/blog/powerbi/Retirement-CognitiveServices-and-AzureML/"/>
-    <published>2025-08-30T15:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>こんにちは、Power BI サポート チームの亀田です。</p>
-<p><a href="https://powerbi.microsoft.com/en-us/blog/cognitive-services-and-azure-ml-for-dataflows-will-be-fully-retired-by-september-15th-2025/">Cognitive services and Azure ML will be fully retired by September 15th, 2025 | Microsoft Power BI Blog | Microsoft Power BI</a> でアナウンスがされておりますとおり、Power BI の Premium 機能として提供されていた Cognitive service と Azure ML を利用する AI 機能が 2025 年 9 月 15 日以降利用できなくなります。機能の廃止に伴い、 2025 年 8 月 11 日よりこれらの AI 機能を利用した セマンティック モデルを新しく作成することはできません。今回はこれらの機能を利用しているユーザーが必要な対応についてご案内いたします。</p>]]>
-    </summary>
-    <title>Cognitive service と Azure ML の廃止</title>
-    <updated>2026-10-30T14:54:47.757Z</updated>
+    <updated>2026-12-06T18:51:32.023Z</updated>
   </entry>
 </feed>
