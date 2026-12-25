@@ -1,6 +1,6 @@
 ---
 title: Power BI の Azure Maps ビジュアルについて
-date: 2026-12-30 00:00:00
+date: 2026-12-31 00:00:00
 tags:
   - Power BI
   - Azure Maps
