@@ -10,7 +10,31 @@
   <rights>All rights reserved 2026, Japan Power BI Team</rights>
   <subtitle>日本マイクロソフトPower BIサポートチームのブログです。チームの担当製品である Power BI の情報を中心にお届けします。</subtitle>
   <title>Japan CSS Support Power BI Blog</title>
-  <updated>2026-12-06T18:51:32.572Z</updated>
+  <updated>2026-12-25T03:44:29.367Z</updated>
+  <entry>
+    <author>
+      <name>Japan Power BI Team</name>
+    </author>
+    <category term="Power BI" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI/"/>
+    <category term="Power BI Desktop" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-Desktop/"/>
+    <category term="Power BI サービス" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/"/>
+    <category term="Azure Maps" scheme="https://jpbap-sqlbi.github.io/blog/tags/Azure-Maps/"/>
+    <category term="Bing Maps" scheme="https://jpbap-sqlbi.github.io/blog/tags/Bing-Maps/"/>
+    <category term="セキュリティ" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3/"/>
+    <content>
+      <![CDATA[<p>こんにちは、Power BI サポート チームの中川です。</p><p>Power BI で「マップ」や「塗り分け地図」（Bing マップを使用するビジュアル）を使用していると、「このビジュアルの種類は間もなく廃止されます」といった、Azure Maps ビジュアルへの移行を促すメッセージが表示されることがあります。<br>一方で、Azure Maps ビジュアルには関連するテナント設定が複数あるため、「どの設定を有効にすればよいのか」「有効にするとセキュリティ面でどのような影響があるのか」といったお問い合わせを多くいただいております。</p><p>本ブログでは、Azure Maps ビジュアルの概要、テナント設定、セキュリティへの影響、Bing マップ ビジュアルからの移行時の注意点についてご紹介し、最後によくあるご質問を Q&amp;A 形式でまとめてご案内いたします。</p><span id="more"></span><blockquote><p><strong>重要</strong><br>本記事は弊社公式ドキュメントの公開情報を元に構成しておりますが、本記事編集時点と実際の機能に相違がある場合がございます。<br>最新情報につきましては、参考情報として記載しておりますドキュメントをご確認ください。</p></blockquote><p><strong>目次</strong></p><ul><li><a href="#azure-maps-overview">Azure Maps ビジュアルの概要</a></li><li><a href="#tenant-settings">Azure Maps ビジュアルのテナント設定</a></li><li><a href="#security-considerations">セキュリティへの影響（送信されるデータと処理される場所）</a></li><li><a href="#migration">Bing マップ ビジュアルから Azure Maps ビジュアルへの移行</a></li><li><a href="#faq">よくあるご質問</a></li><li><a href="#conclusion">おわりに</a></li></ul><hr><p><a id="azure-maps-overview"></a></p><h2 id="Azure-Maps-ビジュアルの概要"><a href="#Azure-Maps-ビジュアルの概要" class="headerlink" title="Azure Maps ビジュアルの概要"></a>Azure Maps ビジュアルの概要</h2><h3 id="Azure-Maps-ビジュアルとは（Bing-マップ-ビジュアルとの関係）"><a href="#Azure-Maps-ビジュアルとは（Bing-マップ-ビジュアルとの関係）" class="headerlink" title="Azure Maps ビジュアルとは（Bing マップ ビジュアルとの関係）"></a>Azure Maps ビジュアルとは（Bing マップ ビジュアルとの関係）</h3><p>Azure Maps ビジュアルは、地理データを地図上に表示する Power BI のビジュアルです。<br>Azure 上でホストされている Azure Maps のクラウド サービスに接続し、地図の画像（マップ タイル）や、住所などの場所の情報から変換した座標（緯度・経度）を取得して地図を描画します。</p><p>Power BI には、Azure Maps ビジュアルのほかに、「マップ」と「塗り分け地図」という、Bing マップを使用する従来のビジュアルもあります。<br>本記事では、この 2 種類をまとめて「Bing マップ ビジュアル」と呼びます。</p><p>Bing マップ ビジュアルは非推奨となる予定で、Azure Maps ビジュアルはその移行先として位置付けられています。<br>組織で Azure Maps ビジュアルが有効な場合、Bing マップ ビジュアルを含むレポートを開くと、アップグレードを促すメッセージが表示されます。<br>なお、Bing マップ ビジュアルの廃止時期は、現時点では決定されていません。</p><div align="left"><img src="azure-maps-deprecation-banner.png" alt="Bing マップ ビジュアルに表示される廃止予定のメッセージと「マップのアップグレード」ボタン"></div><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/power-bi/visuals/power-bi-visualization-filled-maps-choropleths">Power BI で塗り分け地図を作成して使用する | Microsoft Learn</a></p></div><h3 id="利用に必要なライセンスと-Power-BI-Desktop-のバージョン"><a href="#利用に必要なライセンスと-Power-BI-Desktop-のバージョン" class="headerlink" title="利用に必要なライセンスと Power BI Desktop のバージョン"></a>利用に必要なライセンスと Power BI Desktop のバージョン</h3><p><strong>ライセンス</strong></p><p>Power BI サービスでレポートを発行・共有・閲覧する際には、通常のライセンス要件が適用されます。<br>一方、Azure Maps ビジュアル自体に Power BI Pro または Premium ライセンスは必要ありません。</p><p><strong>Power BI Desktop のバージョン</strong></p><p>Azure Maps ビジュアルを使用するには、2025 年 5 月以降のバージョンが必要です。<br>それより前のバージョンでは、設定を有効にしていても「テナント スイッチが有効になっていません」と表示される場合があります。<br>その場合は、Power BI Desktop を最新バージョンに更新してください。</p><p>なお、Power BI Desktop は最新バージョンのみがサポート対象のため、通常は最新バージョンをご利用ください。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/power-bi/fundamentals/desktop-get-the-desktop">Power BI Desktop の入手方法とサポート対象 | Microsoft Learn</a></p></div><h3 id="利用できる環境と主な制限"><a href="#利用できる環境と主な制限" class="headerlink" title="利用できる環境と主な制限"></a>利用できる環境と主な制限</h3><p>サービスやアプリケーションごとの Azure Maps ビジュアルの利用可否は、次のとおりです。</p><table><thead><tr><th>サービス／アプリケーション</th><th align="center">利用可否</th></tr></thead><tbody><tr><td>Power BI Desktop</td><td align="center">〇</td></tr><tr><td>Power BI サービス</td><td align="center">〇</td></tr><tr><td>Power BI モバイル アプリ</td><td align="center">〇</td></tr><tr><td>Web に公開</td><td align="center">〇</td></tr><tr><td>Power BI Embedded</td><td align="center">〇（※）</td></tr><tr><td>Power BI サービスの埋め込み</td><td align="center">〇</td></tr><tr><td>エクスポート</td><td align="center">×</td></tr><tr><td>サブスクリプション</td><td align="center">×</td></tr></tbody></table><p>※ 顧客向けの埋め込み（Embed for your customers）で、レポート作成用の埋め込みトークン（Generate Embed Token for Create Report）を使用してレポートを作成するシナリオはサポートされていません。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started#considerations-and-limitations">Azure Maps Power BI ビジュアルの注意点と制限事項 | Microsoft Learn</a></p></div><hr><p><a id="tenant-settings"></a></p><h2 id="Azure-Maps-ビジュアルのテナント設定"><a href="#Azure-Maps-ビジュアルのテナント設定" class="headerlink" title="Azure Maps ビジュアルのテナント設定"></a>Azure Maps ビジュアルのテナント設定</h2><p>Azure Maps ビジュアルを使用するには、[テナント設定] の [統合の設定] にて対象の設定項目の利用が許可されている必要があります。</p><div align="left"><img src="azure-maps-tenant-settings.png" alt="「統合の設定」に表示される Azure Maps ビジュアルの 3 つのテナント設定"></div><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/fabric/admin/about-tenant-settings">テナント設定について | Microsoft Learn</a></p></div><p><a id="azure-maps-tenant-settings"></a></p><h3 id="設定項目とその役割"><a href="#設定項目とその役割" class="headerlink" title="設定項目とその役割"></a>設定項目とその役割</h3><table><thead><tr><th align="center">No.</th><th>設定名（管理ポータルの表示）</th><th>有効にした場合の動作</th></tr></thead><tbody><tr><td align="center">①</td><td>ユーザーは Azure Maps 視覚エフェクトを使用できます</td><td>組織内のユーザーが、Azure Maps ビジュアルを使用するレポートを作成・表示できます。</td></tr><tr><td align="center">②</td><td>Azure Maps に送信されたデータを、テナントの地理的リージョン、コンプライアンス境界、または国内クラウド インスタンスの外部で処理することが可能</td><td>Azure Maps に送信されたデータを、テナントの地理的リージョンなどの外部で処理できます。Azure Maps のサービスがテナントの地域で提供されていない場合に必要な設定です。</td></tr><tr><td align="center">③</td><td>Azure Maps に送信されたデータは、Microsoft Online Services のサブプロセッサーで処理されます</td><td>選択ツールなど、Microsoft Online Services のサブプロセッサー（Microsoft がサービスの提供を委託している事業者）が提供するマッピング機能を使用できます。</td></tr></tbody></table><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/fabric/admin/service-admin-portal-integration#users-can-use-the-azure-maps-visual">統合管理者の設定（Azure Maps ビジュアル） | Microsoft Learn</a></p></div><p><a id="required-tenant-settings"></a></p><h3 id="必要な設定の組み合わせ（どのような場合に何を有効にするか）"><a href="#必要な設定の組み合わせ（どのような場合に何を有効にするか）" class="headerlink" title="必要な設定の組み合わせ（どのような場合に何を有効にするか）"></a>必要な設定の組み合わせ（どのような場合に何を有効にするか）</h3><p>必要なテナント設定は、Power BI テナントの所在地と、選択ツールを使用するかどうかによって異なります。</p><table><thead><tr><th>利用したい内容</th><th align="center">①</th><th align="center">②</th><th align="center">③</th></tr></thead><tbody><tr><td>Azure Maps ビジュアルで地図を表示する（米国または EU のテナント）</td><td align="center">必要</td><td align="center">不要</td><td align="center">不要</td></tr><tr><td>Azure Maps ビジュアルで地図を表示する（日本のテナント）</td><td align="center">必要</td><td align="center"><strong>必要</strong></td><td align="center">不要</td></tr><tr><td>Azure Maps ビジュアルで選択ツールを使用する</td><td align="center">必要</td><td align="center">必要</td><td align="center">必要</td></tr></tbody></table><p>テナントの地域に Azure Maps ビジュアル用の処理先がない場合は、地域外での処理を許可する ② が必要です。<br>日本のテナントでは、ビジュアルの利用を許可する ① と、地域外での処理を許可する ② の両方を有効にしてください。</p><p>③ は選択ツールなどの一部の機能に必要です。③ を有効にするには ② も必要です。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：</p><ul><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#process-data-outside-your-region-or-boundary">リージョンまたは境界外のデータを処理する | Microsoft Learn</a></li><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#allow-microsoft-subprocessors-to-process-data">Microsoft サブプロセッサーによるデータの処理を許可する | Microsoft Learn</a></li></ul></blockquote><p><strong>テナントの所在地の確認方法</strong></p><p>Power BI サービスで [?]（ヘルプ）メニューを開き、[Power BI について] を選択します。</p><p>表示されるダイアログに、データが格納されている場所としてテナントの所在地が表示されます。</p><blockquote><p>[!NOTE]</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-data-residency#tenant-location">テナントの場所の確認方法 | Microsoft Learn</a></p></div><h3 id="名前の似ているテナント設定との違い"><a href="#名前の似ているテナント設定との違い" class="headerlink" title="名前の似ているテナント設定との違い"></a>名前の似ているテナント設定との違い</h3><p>管理ポータルのテナント設定で「Azure Maps」を検索すると、下の画像にある [Azure Maps サービス] も表示されます。<br>名前は似ていますが、こちらは Fabric のマップ アイテムなどで使う設定です。<br>Power BI レポートで Azure Maps ビジュアルを使う場合は、[統合の設定] をご確認ください。</p><div align="left"><img src="fabric-azure-maps-service-settings.png" alt="Fabric の「Azure Maps サービス」セクションに表示されるテナント設定"></div><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/fabric/admin/map-settings">Azure Maps サービスの設定 | Microsoft Learn</a></p></div><hr><p><a id="security-considerations"></a></p><h2 id="セキュリティへの影響（送信されるデータと処理される場所）"><a href="#セキュリティへの影響（送信されるデータと処理される場所）" class="headerlink" title="セキュリティへの影響（送信されるデータと処理される場所）"></a>セキュリティへの影響（送信されるデータと処理される場所）</h2><p>本章では、Azure Maps ビジュアルを利用するときに送信されるデータと、その処理場所や取り扱いを整理します。<br>有効にするかどうかは、各組織のセキュリティ ポリシーや社内規程に照らしてご判断ください。</p><p><a id="setting-effects"></a></p><h3 id="データの処理先"><a href="#データの処理先" class="headerlink" title="データの処理先"></a>データの処理先</h3><p>Azure Maps ビジュアルからの要求の送信先は、Power BI テナントの所在地をもとに決まります。Power BI Premium 容量や Microsoft Fabric 容量のリージョンは、この判定には使用されません。</p><p>テナントの所在地が日本の場合、地域外での処理を許可する ② を有効にすると、要求は米国または EU の Azure Maps エンドポイントに送信されます。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：</p><ul><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#process-data-outside-your-region-or-boundary">リージョンまたは境界外のデータを処理する | Microsoft Learn</a></li><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-data-residency">Azure Maps Power BI ビジュアルのデータ所在地 | Microsoft Learn</a></li></ul></blockquote><p><a id="data-sent-to-azure-maps"></a></p><h3 id="Azure-Maps-に送信されるデータ"><a href="#Azure-Maps-に送信されるデータ" class="headerlink" title="Azure Maps に送信されるデータ"></a>Azure Maps に送信されるデータ</h3><p>ビジュアルが送信するデータと、収集される場合があるテレメトリは次のとおりです。</p><ul><li><strong>地図が表示されている範囲の情報</strong>：地図の描画に必要な画像（マップ タイル）を取得するために送信されます。</li><li><strong>[場所] に設定したデータ</strong>：住所や地名などを地図上の座標に変換する（ジオコーディング）ために送信される場合があります。</li><li><strong>テレメトリ データ</strong>：Power BI のテレメトリ オプションが有効な場合、ビジュアルの正常性に関するデータ（クラッシュ レポートなど）が収集される場合があります。</li></ul><p>上記の用途を除き、背景地図の上に表示するレポートのデータは Azure Maps のサーバーに送信されません。このデータはクライアント側で描画されます。</p><blockquote><p>[!NOTE]</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started#what-is-sent-to-azure">Azure に送信される内容 | Microsoft Learn</a></p></div><p><strong>[場所] に設定するデータと個人情報</strong></p><p>Azure Maps とサブプロセッサーは個人を特定できる情報 (PII) を処理せず、送信されるデータにユーザー ID やレポート閲覧者の情報は含まれません。</p><p>ただし、[場所] に設定した住所や地名は、ジオコーディングのために Azure Maps に送信される場合があります。個人の住所など、外部への送信が制限されている値は、[場所] に設定する前に社内規程に照らして送信の可否をご確認ください。</p><p>[緯度] と [経度] だけで通常のマーカーを表示する場合、各地点の座標値は Azure Maps に送信されません。ただし、背景地図の画像（マップ タイル）を取得するため、地図の表示範囲の情報は送信されます。</p><div align="left"><img src="azure-maps-pii-note.png" alt="Microsoft Learn に掲載されている Azure Maps とサブプロセッサーの PII に関する注記"></div><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：</p><ul><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#allow-microsoft-subprocessors-to-process-data">Microsoft サブプロセッサーによるデータの処理を許可する（PII に関する注記） | Microsoft Learn</a></li><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started">Azure Maps Power BI ビジュアルを始めよう（冒頭の PII と診断ログに関する注記） | Microsoft Learn</a></li></ul></blockquote><h3 id="データの一時保存と委託先での取り扱い"><a href="#データの一時保存と委託先での取り扱い" class="headerlink" title="データの一時保存と委託先での取り扱い"></a>データの一時保存と委託先での取り扱い</h3><p>Microsoft は、住所や地名を緯度・経度に変換するなどの機能を提供するため、必要なデータを一時的に保存・処理します。</p><p>サブプロセッサーと共有するのは、Azure Maps サービスの提供に必要なデータだけです。</p><p>サブプロセッサーは、Microsoft から委託されたサービスを提供する目的でのみ、そのデータにアクセスでき、それ以外の目的での使用は禁止されています。</p><blockquote><p>[!NOTE]</p><p>参考情報：</p><ul><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access">組織内で Azure Maps Power BI のビジュアルを管理する | Microsoft Learn</a></li><li><a href="https://www.microsoft.com/ja-jp/trust-center/privacy/data-access">Microsoft のデータ アクセス管理</a></li><li><a href="https://azure.microsoft.com/ja-jp/support/legal/">Microsoft Azure の法的情報（データの取り扱いに関する契約上の条件）</a></li></ul></blockquote><p><a id="maps-subprocessors"></a></p><h3 id="選択ツールとサブプロセッサーによる処理"><a href="#選択ツールとサブプロセッサーによる処理" class="headerlink" title="選択ツールとサブプロセッサーによる処理"></a>選択ツールとサブプロセッサーによる処理</h3><p>選択ツールは、Azure Maps ビジュアルの [ビジュアルの書式設定] &gt; [マップの設定] &gt; [コントロール] で [選択項目] を有効にすると地図上に追加されるボタンです。</p><p>円、四角形、多角形（なげなわ）、移動時間（距離）などの範囲を指定して、地図上のデータを選択できます。</p><div align="left"><img src="azure-maps-selection-tool.png" alt="「選択項目」の設定と、Azure Maps の地図上に表示された選択ツール"></div><p>選択ツールは TomTom のデータを利用し、ユーザー データが利用者の地理的境界内にとどまるとは限りません。</p><p>そのため、利用する場合は、地域外での処理が社内規程に沿うかを確認したうえで、<a href="#required-tenant-settings">テナント設定</a> で地域外での処理（②）とサブプロセッサーによる処理（③）を許可する必要があります。</p><p>③ の対象機能でサブプロセッサーと共有されるデータは、米国や、Microsoft またはそのサブプロセッサーが事業を行う他の国で保存・処理される場合があります。</p><div align="left"><img src="azure-maps-tomtom-note.png" alt="Microsoft Learn の「重要」欄に記載された、選択ツールと TomTom に関する注記"></div><blockquote><p>[!NOTE]</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started#what-is-sent-to-azure">Azure に送信される内容（選択ツールに関する「重要」） | Microsoft Learn</a></p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#allow-microsoft-subprocessors-to-process-data">Microsoft サブプロセッサーによるデータの処理を許可する | Microsoft Learn</a></p></div><hr><p><a id="migration"></a></p><h2 id="Bing-マップ-ビジュアルから-Azure-Maps-ビジュアルへの移行"><a href="#Bing-マップ-ビジュアルから-Azure-Maps-ビジュアルへの移行" class="headerlink" title="Bing マップ ビジュアルから Azure Maps ビジュアルへの移行"></a>Bing マップ ビジュアルから Azure Maps ビジュアルへの移行</h2><p>Bing マップ ビジュアルを含むレポートを開くと、「このビジュアルの種類は間もなく廃止されます」といったメッセージや、「Bing マップ ビジュアルは廃止されます」というダイアログが表示されることがあります。</p><p>Bing マップ ビジュアルは非推奨となる予定です。今後の廃止に備え、Azure Maps ビジュアルを利用できる環境では、早めの移行をご検討ください。<br>廃止時期は未定で、既存のレポートに含まれる Bing マップ ビジュアルは引き続き使用できます。</p><p>移行の案内が表示されても、Azure Maps ビジュアルの利用に必要な設定がすべて有効とは限らないため、移行前に、<a href="#required-tenant-settings">必要なテナント設定</a> が有効かどうかを管理者にご確認ください。<br>テナントの所在地が日本の場合は、① と ② の両方が必要です。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-conversion">マップ ビジュアルと塗りつぶしマップ ビジュアルを Azure Maps ビジュアルに変換する | Microsoft Learn</a></p></div><div align="left"><img src="azure-maps-upgrade-dialog.png" alt="Power BI Desktop に表示された「Bing マップ ビジュアルは廃止されます」ダイアログと「Azure Maps にアップグレード」ボタン"></div><hr><p><a id="faq"></a></p><h2 id="よくあるご質問"><a href="#よくあるご質問" class="headerlink" title="よくあるご質問"></a>よくあるご質問</h2><h3 id="廃止時期・費用などに関するご質問"><a href="#廃止時期・費用などに関するご質問" class="headerlink" title="廃止時期・費用などに関するご質問"></a>廃止時期・費用などに関するご質問</h3><h4 id="Q1-Bing-マップ-ビジュアルはいつ廃止されますか？"><a href="#Q1-Bing-マップ-ビジュアルはいつ廃止されますか？" class="headerlink" title="Q1. Bing マップ ビジュアルはいつ廃止されますか？"></a>Q1. Bing マップ ビジュアルはいつ廃止されますか？</h4><p>A. Power BI の Bing マップ ビジュアルは非推奨となる予定ですが、廃止のタイムラインは現時点で決定されていません。</p><p>なお、Power BI の Bing マップ ビジュアルの廃止日として案内されたものではありませんが、開発者向けの地図サービスである Bing Maps for Enterprise は、Enterprise アカウントのお客様向けに 2028 年 6 月 30 日まで提供されると案内されています。<br>Power BI のページ分割されたレポートのマップは、この発表を受けて、すでに Bing マップから Azure Maps に移行されています。</p><p>廃止時期の決定を待たずに、早めに Azure Maps ビジュアルへの移行をご検討ください。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：</p><ul><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-conversion">Bing マップ ビジュアルの非推奨予定と Azure Maps への移行 | Microsoft Learn</a></li><li><a href="https://learn.microsoft.com/en-us/bingmaps/rest-services/">Bing Maps REST Services（Enterprise アカウントの提供期限、英語） | Microsoft Learn</a></li><li><a href="https://learn.microsoft.com/ja-jp/power-bi/paginated-reports/report-builder/maps-report-builder">Power BI のページ分割されたレポートのマップ | Microsoft Learn</a></li></ul></blockquote><h4 id="Q2-移行しない場合、既存のレポートはどうなりますか？"><a href="#Q2-移行しない場合、既存のレポートはどうなりますか？" class="headerlink" title="Q2. 移行しない場合、既存のレポートはどうなりますか？"></a>Q2. 移行しない場合、既存のレポートはどうなりますか？</h4><p>A. 現時点では、レポートに既に含まれている Bing マップ ビジュアルは引き続き使用できます。</p><p>一方、今後のリリースでは、従来のマップ ビジュアルを非推奨とし、既存のレポートを Azure Maps に移行する計画が案内されています。具体的な時期や適用条件は示されていませんが、早めに <a href="#required-tenant-settings">必要なテナント設定</a> を確認し、移行をご検討ください。</p><blockquote><p>[!NOTE]</p><p>参考情報：</p><ul><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-conversion">マップ ビジュアルと塗りつぶしマップ ビジュアルを Azure Maps ビジュアルに変換する | Microsoft Learn</a></li><li><a href="https://learn.microsoft.com/ja-jp/fabric/admin/service-admin-portal-integration#map-and-filled-map-visuals">統合管理者の設定（マップと塗りつぶされたマップビジュアル） | Microsoft Learn</a></li></ul></blockquote><h4 id="Q3-Azure-Maps-ビジュアルの利用に費用はかかりますか？"><a href="#Q3-Azure-Maps-ビジュアルの利用に費用はかかりますか？" class="headerlink" title="Q3. Azure Maps ビジュアルの利用に費用はかかりますか？"></a>Q3. Azure Maps ビジュアルの利用に費用はかかりますか？</h4><p>A. 一般的な Power BI のライセンス等の費用とは別に、Azure Maps ビジュアルの利用に追加の利用料がかかることはありません。</p><h4 id="Q4-Azure-Maps-ビジュアルを有効にできない場合、ほかに使える地図ビジュアルはありますか？"><a href="#Q4-Azure-Maps-ビジュアルを有効にできない場合、ほかに使える地図ビジュアルはありますか？" class="headerlink" title="Q4. Azure Maps ビジュアルを有効にできない場合、ほかに使える地図ビジュアルはありますか？"></a>Q4. Azure Maps ビジュアルを有効にできない場合、ほかに使える地図ビジュアルはありますか？</h4><p>A. 用途によっては、図形マップ（Shape Map）ビジュアルをご検討ください。</p><p>図形マップは、TopoJSON 形式または GeoJSON 形式の地図ファイルをもとに、地域ごとに色分けして表示するビジュアルです。</p><p>組み込みの地図には日本が含まれていないため、日本の地域を表示する場合は、独自の地図ファイルをアップロードするか、URL で指定します。</p><blockquote><p>[!NOTE]</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/power-bi/visuals/power-bi-shape-map">Power BI で図形マップの視覚エフェクトを作成する | Microsoft Learn</a></p></div><p>また、Esri 社が提供する ArcGIS for Power BI もございます。<br>利用するには、テナント設定「ArcGIS Maps for Power BI を使用する」を有効にします。Esri 社の使用条件とプライバシー ポリシーが適用されます。</p><p>データの取り扱いはビジュアルごとに異なりますので、各ビジュアルの公開情報をご確認ください。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：</p><ul><li><a href="https://learn.microsoft.com/ja-jp/fabric/admin/service-admin-portal-integration#use-arcgis-maps-for-power-bi">Power BI に ArcGIS Maps を使用する | Microsoft Learn</a></li><li><a href="https://learn.microsoft.com/ja-jp/power-bi/visuals/power-bi-visualizations-arcgis#user-consent">Power BI で ArcGIS マップを作成する（ユーザーの同意） | Microsoft Learn</a></li></ul></blockquote><h4 id="Q5-組織内の-Azure-Maps-ビジュアルの利用状況を確認できますか？"><a href="#Q5-組織内の-Azure-Maps-ビジュアルの利用状況を確認できますか？" class="headerlink" title="Q5. 組織内の Azure Maps ビジュアルの利用状況を確認できますか？"></a>Q5. 組織内の Azure Maps ビジュアルの利用状況を確認できますか？</h4><p>A. 地図ビジュアルの種類ごとに、どのレポートやユーザーが使用しているかを一覧で確認する機能は、用意されておりません。</p><p>レポートの閲覧などの操作はアクティビティ ログで確認できますが、レポート内でどのビジュアルが使用されたかまでは記録されません。</p><p>なお、テナント設定の変更履歴は、アクティビティ ログ（操作名「UpdatedAdminFeatureSwitch」）で確認でき、次の <code>ItemName</code> で記録されます。</p><table><thead><tr><th>設定</th><th><code>ItemName</code></th></tr></thead><tbody><tr><td>① Azure Maps ビジュアルの利用</td><td><code>AzureMaps</code></td></tr><tr><td>② 地域外でのデータ処理の許可</td><td><code>AzureMapsCrossRegionDataProcessing</code></td></tr><tr><td>③ サブプロセッサーによる処理の許可</td><td><code>AzureMapsThirdPartyDataProcessing</code></td></tr></tbody></table><p>複数の設定を一括で変更した場合は、<code>ItemName</code> と <code>SwitchState</code>（有効・無効）が、それぞれセミコロン（<code>;</code>）区切りで同じ順序で記録される場合があります。設定ごとに履歴を確認する際は、<code>ItemName</code> をセミコロンで分割してから、表の値と照合してください。</p><blockquote><p>[!NOTE]</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/fabric/admin/operation-list">アクティビティ ログの操作一覧 | Microsoft Learn</a></p></div><h3 id="地図の表示に関するご質問"><a href="#地図の表示に関するご質問" class="headerlink" title="地図の表示に関するご質問"></a>地図の表示に関するご質問</h3><p><a id="map-display-troubleshooting"></a></p><h4 id="Q6-Azure-Maps-ビジュアルに地図が表示されません"><a href="#Q6-Azure-Maps-ビジュアルに地図が表示されません" class="headerlink" title="Q6. Azure Maps ビジュアルに地図が表示されません"></a>Q6. Azure Maps ビジュアルに地図が表示されません</h4><p>A. 次の順にご確認ください。</p><ol><li><strong>テナント設定</strong>：[統合の設定] で <a href="#required-tenant-settings">必要な設定</a> が有効になっているかをご確認ください。<br>日本のテナントでは ① と ② が必要です。[Azure Maps サービス] の設定だけでは使用できません。</li><li><strong>設定の反映</strong>：テナント設定の変更がすべてのユーザーに反映されるまで、最大で 15 分かかる場合があります。<br>Power BI Desktop をご利用の場合は、反映を待ってから再起動してください。</li><li><strong>Power BI Desktop のバージョン</strong>：2025 年 5 月以降のバージョンかをご確認ください。</li><li><strong>ネットワーク</strong>：<a href="#maps-access-error">Azure Maps にアクセスできないときの確認方法</a> をもとに、ファイアウォールやプロキシによる通信制限をご確認ください。</li><li><strong>一部の地点だけが表示されない、または位置がずれる場合</strong>：<a href="#address-geocoding">住所・地名の指定方法</a> や、<a href="#map-data-point-limit">データ ポイント数の上限</a> をご確認ください。</li><li><strong>地図が急に表示されなくなった場合</strong>：<a href="#maps-service-health">サービスの状態</a> をご確認ください。</li></ol><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/fabric/admin/about-tenant-settings">テナント設定について（設定の反映にかかる時間） | Microsoft Learn</a></p></div><p>地図は表示されるものの、選択ツールだけが使用できない場合は、③ と、その前提となる ② が有効かをご確認ください。</p><p><a id="maps-access-error"></a></p><h4 id="Q7-「必要なリソースの読み込み不可。Azure-Maps-にアクセスできません。」と表示されます"><a href="#Q7-「必要なリソースの読み込み不可。Azure-Maps-にアクセスできません。」と表示されます" class="headerlink" title="Q7. 「必要なリソースの読み込み不可。Azure Maps にアクセスできません。」と表示されます"></a>Q7. 「必要なリソースの読み込み不可。Azure Maps にアクセスできません。」と表示されます</h4><p>A. このメッセージは、Azure Maps にアクセスできない場合に表示されます。<br>メッセージ内でも、インターネット接続の問題、ネットワーク ファイアウォールの設定、Azure Maps を利用できない国や地域にいることが、原因の例として挙げられます。<br>次の点をご確認ください。</p><ul><li>ファイアウォールやプロキシで、Azure Maps ビジュアルの通信先へのアクセスが許可されているか</li><li>Azure Maps を利用できない地域（中国など）からアクセスしていないか</li><li><a href="#maps-service-health">サービス側で一時的な問題</a> が発生していないか</li></ul><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：</p><ul><li><a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started#what-is-sent-to-azure">Azure Maps ビジュアルの通信先（「Azure に送信される内容」のヒント欄） | Microsoft Learn</a></li><li><a href="https://learn.microsoft.com/ja-jp/fabric/security/power-bi-allow-list-urls#power-bi-visuals">Power BI ビジュアルの許可リスト | Microsoft Learn</a></li></ul></blockquote><p><a id="maps-service-health"></a></p><h4 id="Q8-急に地図が表示されなくなりました。障害でしょうか？"><a href="#Q8-急に地図が表示されなくなりました。障害でしょうか？" class="headerlink" title="Q8. 急に地図が表示されなくなりました。障害でしょうか？"></a>Q8. 急に地図が表示されなくなりました。障害でしょうか？</h4><p>A. サービス側で問題が発生している場合は、Microsoft Fabric のサポート ページの [Service Health]（サービスの状態）に情報が掲載されることがございます。</p><p>Power BI を含む Microsoft Fabric の既知の問題は、[Known Issues]（既知の問題）で確認できます。</p><blockquote><p>[!NOTE]</p><p>参考情報：</p><ul><li><a href="https://support.fabric.microsoft.com/">Microsoft Fabric のサポート ページ</a></li><li><a href="https://support.fabric.microsoft.com/known-issues/">Microsoft Fabric の既知の問題</a></li></ul></blockquote><p>情報が掲載されていない場合や、事象が続く場合は、<a href="#map-display-troubleshooting">地図が表示されないときの確認手順</a> をお試しのうえ、サポートへお問い合わせください。</p><p><a id="address-geocoding"></a></p><h4 id="Q9-住所が実際とは異なる場所に表示されます"><a href="#Q9-住所が実際とは異なる場所に表示されます" class="headerlink" title="Q9. 住所が実際とは異なる場所に表示されます"></a>Q9. 住所が実際とは異なる場所に表示されます</h4><p>A. 住所などの [場所] のデータを座標に変換する（ジオコーディング）精度は、国や地域によって異なります。</p><p>日本での対象は「市区町村レベル」と「注目ポイント」で、番地などの詳細な住所は正確に変換されない場合がございます。</p><blockquote><p>[!NOTE]</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/geocoding-coverage">Azure Maps でのジオコーディングの対象範囲 | Microsoft Learn</a></p></div><p>正確な位置に表示したい場合は、次の方法をご検討ください。</p><ul><li><strong>緯度・経度を使用する</strong>：緯度・経度のデータを用意して [緯度] と [経度] に設定します。</li><li><strong>ジオコーディング カルチャを [JA] にする</strong>：[書式] ペインの [マップの設定] &gt; [コントロール] にある [ジオコーディング カルチャ] を [JA] に設定すると、日本の住所体系（都道府県などの大きな単位から順に記載する形式）が参照されます。</li><li><strong>[場所] に設定するフィールドの名前とデータ カテゴリを確認する</strong>：日本語のフィールド名が「Address」（住所）として扱われ、値が完全な住所でない場合は、次の回避策をご検討ください。<ul><li>フィールド名を「住所」に相当する名前以外に変更し、データ カテゴリは [分類しない] のままにする</li><li>フィールド名を維持する場合は完全な住所を使用し、データ カテゴリを [住所] または [分類しない] に設定する</li></ul></li></ul><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-geocode">Azure Maps Power BI ビジュアルのジオコーディング | Microsoft Learn</a></p></div><p><a id="map-data-point-limit"></a></p><h4 id="Q10-表示できるデータ-ポイント数に上限はありますか？"><a href="#Q10-表示できるデータ-ポイント数に上限はありますか？" class="headerlink" title="Q10. 表示できるデータ ポイント数に上限はありますか？"></a>Q10. 表示できるデータ ポイント数に上限はありますか？</h4><p>A. Azure Maps ビジュアルでは、最大 30,000 のデータ ポイントがサポートされています。</p><div class="alert is-info"><p class="alert-title">Note</p><p>参考情報：<a href="https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started#considerations-and-limitations">データ ポイント数に関する FAQ | Microsoft Learn</a></p></div><hr><p><a id="conclusion"></a></p><h2 id="おわりに"><a href="#おわりに" class="headerlink" title="おわりに"></a>おわりに</h2><p>この記事では、Azure Maps ビジュアルの概要、テナント設定、セキュリティへの影響、Bing マップ ビジュアルからの移行時の注意点と、よくあるご質問についてご説明しました。<br>Bing マップ ビジュアルの廃止時期は現時点で未定ですが、Azure Maps ビジュアルを利用するには、テナント設定の変更や社内での確認が必要になる場合がございます。<br>本記事を参考に、早めにご準備いただけますと幸いです。</p><p>以上、本ブログが少しでも皆様のお役に立てますと幸いでございます。</p><p><strong>アンケートご協力のお願い</strong></p><p>Japan CSS Support Power BI Blog では、作成する記事やブログの品質向上を目的に、匿名回答でのアンケートを実施しております。<br>ユーザー様のご意見・ご要望を参考に今後もお役に立てるブログを目指してまいりますので、ぜひご協力いただけますと幸いでございます。<br>※ 所要時間は 1 分程度となります。</p><p><a href="https://jpbap-sqlbi.github.io/blog/powerbi/pbi_blogsurvey2022/">【ご協力のお願い】Microsoft Japan CSS Power BI Blog ご利用に関するアンケート</a></p><p><em>※本情報の内容（添付文書、リンク先などを含む）は、作成日時点でのものであり、予告なく変更される場合があります。</em></p>]]>
+    </content>
+    <id>https://jpbap-sqlbi.github.io/blog/powerbi/pbi_azure_maps/</id>
+    <link href="https://jpbap-sqlbi.github.io/blog/powerbi/pbi_azure_maps/"/>
+    <published>2026-12-30T15:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>こんにちは、Power BI サポート チームの中川です。</p>
+<p>Power BI で「マップ」や「塗り分け地図」（Bing マップを使用するビジュアル）を使用していると、「このビジュアルの種類は間もなく廃止されます」といった、Azure Maps ビジュアルへの移行を促すメッセージが表示されることがあります。<br>一方で、Azure Maps ビジュアルには関連するテナント設定が複数あるため、「どの設定を有効にすればよいのか」「有効にするとセキュリティ面でどのような影響があるのか」といったお問い合わせを多くいただいております。</p>
+<p>本ブログでは、Azure Maps ビジュアルの概要、テナント設定、セキュリティへの影響、Bing マップ ビジュアルからの移行時の注意点についてご紹介し、最後によくあるご質問を Q&amp;A 形式でまとめてご案内いたします。</p>]]>
+    </summary>
+    <title>Power BI の Azure Maps ビジュアルについて</title>
+    <updated>2026-12-25T03:44:29.367Z</updated>
+  </entry>
   <entry>
     <author>
       <name>Japan Power BI Team</name>
@@ -33,7 +57,7 @@
 <p>今回は、ODBC ドライバーから ADBC ドライバーへの移行の概要、影響を受けるコネクタと今後のスケジュール、および事前に確認・実施いただきたい移行方法や注意事項についてご案内いたします。</p>]]>
     </summary>
     <title>Power BI および Microsoft Fabric における ODBC から ADBC ドライバーへの移行について</title>
-    <updated>2026-12-06T18:51:32.572Z</updated>
+    <updated>2026-12-25T03:44:29.669Z</updated>
   </entry>
   <entry>
     <author>
@@ -59,7 +83,7 @@
 <p>本記事は、<strong>サポートから依頼された情報の確認・採取に使う手順集</strong>です。下の一覧から必要な項目へ移動できます。組織内の担当者へ採取を依頼する際にもご活用ください。</p>]]>
     </summary>
     <title>Power BI サポートから依頼された情報の確認・採取方法</title>
-    <updated>2026-12-06T18:51:32.976Z</updated>
+    <updated>2026-12-25T03:44:30.131Z</updated>
   </entry>
   <entry>
     <author>
@@ -86,7 +110,7 @@
 <p>本ブログでは、Power BI に関連する各種 MCP サーバーをはじめ、スキルやツールの役割と導入方法についてご紹介いたします。</p>]]>
     </summary>
     <title>Power BI MCP と Power BI Agentic の全体像</title>
-    <updated>2026-12-06T18:51:32.563Z</updated>
+    <updated>2026-12-25T03:44:29.659Z</updated>
   </entry>
   <entry>
     <author>
@@ -109,7 +133,7 @@
 <p>増分スキャン、Fabric Data Factory による定期実行、削除済みアイテムの反映などは、第 2 回の記事で説明します。</p>]]>
     </summary>
     <title>Scanner API と Microsoft Fabric を使用してテナントのメタデータを確認する ① フル スキャンと Power BI レポート</title>
-    <updated>2026-12-06T18:51:32.881Z</updated>
+    <updated>2026-12-25T03:44:30.023Z</updated>
   </entry>
   <entry>
     <author>
@@ -131,7 +155,7 @@
 <p>Power BI &#x2F; Microsoft Fabric のお問い合わせでは、「緊急度Aで起票したほうがよいか」「通常対応でよいか」で迷われるケースが多くございます。本記事では、実際の傾向をもとに、判断の目安と起票時のポイントをわかりやすくご紹介いたします。</p>]]>
     </summary>
     <title>緊急度 A で寄せられるケースと、緊急対応・通常対応の判断ポイント</title>
-    <updated>2026-12-06T18:51:32.403Z</updated>
+    <updated>2026-12-25T03:44:29.474Z</updated>
   </entry>
   <entry>
     <author>
@@ -141,8 +165,8 @@
     <category term="Microsoft Fabric" scheme="https://jpbap-sqlbi.github.io/blog/tags/Microsoft-Fabric/"/>
     <category term="データフロー" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%95%E3%83%AD%E3%83%BC/"/>
     <category term="Dataflow" scheme="https://jpbap-sqlbi.github.io/blog/tags/Dataflow/"/>
-    <category term="Dataflow Gen1" scheme="https://jpbap-sqlbi.github.io/blog/tags/Dataflow-Gen1/"/>
     <category term="Dataflow Gen2" scheme="https://jpbap-sqlbi.github.io/blog/tags/Dataflow-Gen2/"/>
+    <category term="Dataflow Gen1" scheme="https://jpbap-sqlbi.github.io/blog/tags/Dataflow-Gen1/"/>
     <category term="Data Factory" scheme="https://jpbap-sqlbi.github.io/blog/tags/Data-Factory/"/>
     <category term="移行" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E7%A7%BB%E8%A1%8C/"/>
     <category term="Migration" scheme="https://jpbap-sqlbi.github.io/blog/tags/Migration/"/>
@@ -159,7 +183,7 @@
 <p>本ブログでは、アナウンスの要点やデータフロー Gen1 のサポートについてご案内いたします。 </p>]]>
     </summary>
     <title>データフロー Gen1 の廃止について</title>
-    <updated>2026-12-06T18:51:32.416Z</updated>
+    <updated>2026-12-25T03:44:29.489Z</updated>
   </entry>
   <entry>
     <author>
@@ -184,7 +208,7 @@
 <p>本記事では、Power BI Service と Power BI Desktop でカスタム ビジュアルの利用を制御する方法、および管理ポータルの [組織の視覚化] から、特定のカスタム ビジュアルを組織内のユーザーに利用可能にする方法についてご紹介します。</p>]]>
     </summary>
     <title>Power BI でカスタム ビジュアルの利用を制御する方法</title>
-    <updated>2026-12-06T18:51:32.403Z</updated>
+    <updated>2026-12-25T03:44:29.474Z</updated>
   </entry>
   <entry>
     <author>
@@ -204,7 +228,7 @@
 <p>今後も新しい記事が作成され次第、随時ブログを更新してまいりますので、皆様のお役に立てるよう努めます。引き続きご支援のほど、よろしくお願いいたします。</p>]]>
     </summary>
     <title>Power BI ブログ更新情報</title>
-    <updated>2026-12-06T18:51:32.316Z</updated>
+    <updated>2026-12-25T03:44:29.373Z</updated>
   </entry>
   <entry>
     <author>
@@ -234,7 +258,7 @@
 <p>本ブログでは、監査ログを活用して有償ライセンスが必要な操作を行っているユーザーを特定する方法をご紹介いたします。未使用ライセンスの把握やコスト最適化にお役立てください。</p>]]>
     </summary>
     <title>監査ログを活用した Power BI 有償ライセンスの利用状況確認方法</title>
-    <updated>2026-12-06T18:51:32.863Z</updated>
+    <updated>2026-12-25T03:44:30.002Z</updated>
   </entry>
   <entry>
     <author>
@@ -242,9 +266,9 @@
     </author>
     <category term="Power BI" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI/"/>
     <category term="Power BI Desktop" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-Desktop/"/>
-    <category term="Power BI サービス" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/"/>
     <category term="オンプレミス データ ゲートウェイ" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%AA%E3%83%B3%E3%83%97%E3%83%AC%E3%83%9F%E3%82%B9-%E3%83%87%E3%83%BC%E3%82%BF-%E3%82%B2%E3%83%BC%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A4/"/>
     <category term="セマンティック モデル" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%BB%E3%83%9E%E3%83%B3%E3%83%86%E3%82%A3%E3%83%83%E3%82%AF-%E3%83%A2%E3%83%87%E3%83%AB/"/>
+    <category term="Power BI サービス" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/"/>
     <category term="トラブルシューティング" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0/"/>
     <category term="Semantic model" scheme="https://jpbap-sqlbi.github.io/blog/tags/Semantic-model/"/>
     <category term="データ更新" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%83%87%E3%83%BC%E3%82%BF%E6%9B%B4%E6%96%B0/"/>
@@ -263,7 +287,7 @@
 <p>本ブログでは、セマンティック モデルの更新エラーが発生した際にまず確認いただきたいこと、暫定的な対処方法、ゲートウェイ利用時の切り分け手順、およびサポートへお問い合わせいただく際にご提供いただきたい情報についてご紹介いたします。</p>]]>
     </summary>
     <title>セマンティック モデルの更新エラーが発生した際に確認すべきこと</title>
-    <updated>2026-12-06T18:51:32.895Z</updated>
+    <updated>2026-12-25T03:44:30.039Z</updated>
   </entry>
   <entry>
     <author>
@@ -286,7 +310,7 @@
  </br>]]>
     </summary>
     <title>Power BI の新しいレポートフォーマット PBIR について</title>
-    <updated>2026-12-06T18:51:32.693Z</updated>
+    <updated>2026-12-25T03:44:29.807Z</updated>
   </entry>
   <entry>
     <author>
@@ -310,7 +334,7 @@
 <p>本記事では、 Power BI における 各Copilot 機能の種類や位置づけを整理し、利用にあたって必要となるライセンスや前提条件についてまとめました。<br>Power BIでCopilotの導入を検討している方や、どの機能が自社環境で利用可能なのかを整理したい方の参考になれば幸いです。</p>]]>
     </summary>
     <title>Power BI の Copilot 機能</title>
-    <updated>2026-12-06T18:51:32.388Z</updated>
+    <updated>2026-12-25T03:44:29.456Z</updated>
   </entry>
   <entry>
     <author>
@@ -331,15 +355,15 @@
 <p>本ブログでは、こうした背景を踏まえ、Power BI &#x2F; Microsoft Fabric における代表的な管理者ロールそれぞれの管理対象を整理してご紹介いたします。 </p>]]>
     </summary>
     <title>Power BI の管理者ロールについて</title>
-    <updated>2026-12-06T18:51:32.308Z</updated>
+    <updated>2026-12-25T03:44:29.357Z</updated>
   </entry>
   <entry>
     <author>
       <name>Japan Power BI Team</name>
     </author>
     <category term="Power BI" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI/"/>
-    <category term="Power BI サービス" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/"/>
     <category term="セマンティック モデル" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%BB%E3%83%9E%E3%83%B3%E3%83%86%E3%82%A3%E3%83%83%E3%82%AF-%E3%83%A2%E3%83%87%E3%83%AB/"/>
+    <category term="Power BI サービス" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9/"/>
     <category term="Microsoft Fabric" scheme="https://jpbap-sqlbi.github.io/blog/tags/Microsoft-Fabric/"/>
     <category term="ワークスペースID" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%B9%E3%83%9A%E3%83%BC%E3%82%B9ID/"/>
     <content>
@@ -353,7 +377,7 @@
 <p>Microsoft Fabric で新しく利用できるようになった認証方式として、ワークスペース ID があります。ワークスペース ID は、Microsoft Fabric 内のワークスペースに関連付けられたサービス プリンシパルで、信頼されたワークスペース アクセスを通じてファイアウォールが有効な Azure Data Lake Storage Gen2 (以降 ADLS Gen2) アカウントへの接続が可能です。今回は、ワークスペース ID を利用した信頼されたワークスペース アクセスで ADLS Gen2 に接続する方法をご紹介します。</p>]]>
     </summary>
     <title>ワークスペース ID と信頼されたワークスペース アクセス</title>
-    <updated>2026-12-06T18:51:32.194Z</updated>
+    <updated>2026-12-25T03:44:29.225Z</updated>
   </entry>
   <entry>
     <author>
@@ -378,7 +402,7 @@
 <p>本ブログでは、「共有可能なクラウド接続と個人用クラウド接続」の違いや使用例についてご紹介します。</p>]]>
     </summary>
     <title>共有可能なクラウド接続と個人用クラウド接続</title>
-    <updated>2026-12-06T18:51:32.965Z</updated>
+    <updated>2026-12-25T03:44:30.118Z</updated>
   </entry>
   <entry>
     <author>
@@ -400,7 +424,7 @@
 <p>Update: 2025&#x2F;11&#x2F;28<br>アンケートフォームのリンクが切れていたため、新しく作り直しました。</p>]]>
     </summary>
     <title>【ご協力のお願い】Microsoft Japan CSS Power BI Blog ご利用に関するアンケート</title>
-    <updated>2026-12-06T18:51:32.318Z</updated>
+    <updated>2026-12-25T03:44:29.375Z</updated>
   </entry>
   <entry>
     <author>
@@ -421,7 +445,7 @@
 <p>本ブログでは、セキュリティリスクを防ぐために特に重要な設定を、シナリオ別に紹介します。</p>]]>
     </summary>
     <title>Power BI 利用時に考慮すべき主要なセキュリティ設定</title>
-    <updated>2026-12-06T18:51:32.890Z</updated>
+    <updated>2026-12-25T03:44:30.033Z</updated>
   </entry>
   <entry>
     <author>
@@ -444,7 +468,7 @@
 <p>本記事では、Power BIでCopilot を安心してご利用いただくために、データの処理の流れと、管理者がCopilotの利用を制限する方法について説明し、最後によくある質問をまとめました。 </p>]]>
     </summary>
     <title>Copilotのセキュリティと使用制限方法</title>
-    <updated>2026-12-06T18:51:32.393Z</updated>
+    <updated>2026-12-25T03:44:29.462Z</updated>
   </entry>
   <entry>
     <author>
@@ -467,26 +491,6 @@
       <![CDATA[<p>こんにちは、Power BI サポート チームの呂です。<br>Power BI でコンテンツを共有する際には、共有リンクや埋め込みで「開くときの初期表示」を制御したいことがあります。たとえば、営業チーム向けには担当エリアに絞り込んだ状態で開き、経営層向けには全体の KPI を表示させる、といった使い分けです。<br>こうした要件に応える機能の一つが URL フィルターです。この記事では、その基本的な構文と注意点、さらに実務で役立つ活用ポイントを解説します。</p>]]>
     </summary>
     <title>URL フィルターの使い方</title>
-    <updated>2026-12-06T18:51:33.002Z</updated>
-  </entry>
-  <entry>
-    <author>
-      <name>Japan Power BI Team</name>
-    </author>
-    <category term="Power BI" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI/"/>
-    <category term="Power BI Desktop" scheme="https://jpbap-sqlbi.github.io/blog/tags/Power-BI-Desktop/"/>
-    <category term="アナウンス" scheme="https://jpbap-sqlbi.github.io/blog/tags/%E3%82%A2%E3%83%8A%E3%82%A6%E3%83%B3%E3%82%B9/"/>
-    <content>
-      <![CDATA[<p>こんにちは、Power BI サポート チームの亀田です。</p><p>2025 年 3 月版以降の Power BI Desktop &#x2F; Power BI Report Server 向けの Power BI Desktop では CPU で AVX  (Advanced Vector Extensions)  命令がサポートされている必要があります。サポートされていない CPU では予期しない動作となる場合がございますので、この変更についてご案内いたします。</p><span id="more"></span><div class="alert is-important"><p class="alert-title">重要</p><p>本記事は弊社公式ドキュメントの公開情報を元に構成しておりますが、　　</p><p>本記事編集時点と実際の機能に相違がある場合がございます。</p><p>最新情報につきましては、参考情報として記載しておりますドキュメントをご確認ください。</p></div><h2 id="概要"><a href="#概要" class="headerlink" title="概要"></a>概要</h2><p><a href="https://learn.microsoft.com/ja-jp/power-bi/fundamentals/desktop-latest-update-archive?tabs=powerbi-desktop#march-2025-update-214112280">2025 年 3 月の更新 (2.141.1228.0)</a> に含まれるご案内のとおり、2025 年 3 月版以降の Power BI Desktop &#x2F; 2025 年 5 月版以降の Power BI Report Server 向けの Power BI Desktop で動作するコードの制限により、 CPU で AVX 命令がサポートされている必要があります。</p><div align="center"><img src="PowerBIDesktop-AVX_01.png"></div>  <p>AVX は、Intel と AMD が提供する拡張命令セットです。2011年に Intel の Sandy Bridge プロセッサで初めて導入されました。2025 年 3 月版以降の Power BI Desktop では内部動作のために CPU で AVX 命令がサポートされている必要がございます。サポートされない CPU で Power BI Desktop を利用していると、以下のようなエラーが表示されることがございます。</p><blockquote><p>このビジュアルのデータのフェッチ中にエラーが発生しました</p><p>予期しないエラーが発生しました (ファイル ‘’、 行 、 関数 ‘’)。</p></blockquote><div align="center"><img src="PowerBIDesktop-AVX_02.png"></div>  <h2 id="影響を受ける環境"><a href="#影響を受ける環境" class="headerlink" title="影響を受ける環境"></a>影響を受ける環境</h2><p>影響を受ける環境は、 AVX 命令をサポートしていない CPU を搭載した端末や仮想マシンです。2011 年以前の Intel CPU や、ARM CPU を搭載した端末が対象となります。また、 CPU が AVX 命令をサポートしている場合でも、 Hyper-V や VMware、 VirtualBox の設定で AVX 命令が無効化されている場合があり、このような環境も対象となります。</p><h2 id="CPU-の-AVX-サポート確認方法"><a href="#CPU-の-AVX-サポート確認方法" class="headerlink" title="CPU の AVX サポート確認方法"></a>CPU の AVX サポート確認方法</h2><p>Microsoft が提供している Sysinternals の Coreinfo を利用することで、 CPU が AVX 命令をサポートしているか確認することができます。</p><ol><li><p><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/coreinfo">Coreinfo - Sysinternals | Microsoft Learn</a> から Coreinfo をダウンロードします。</p></li><li><p>ダウンロードした Coreinfo.zip を解凍します。</p></li><li><p>管理者としてコマンドプロンプトを起動します。</p></li><li><p>coreinfo.exeが展開されたフォルダに移動します。以下は C ドライブ直下に解凍したフォルダを配置した場合の例です。</p><figure class="highlight cmd"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> &quot;C:\Coreinfo&quot;</span><br></pre></td></tr></table></figure></li></ol><div align="center"><img src="PowerBIDesktop-AVX_03.png"></div>  <ol start="5"><li><p>次のコマンドを実行します。</p><figure class="highlight cmd"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">coreinfo.exe -f</span><br></pre></td></tr></table></figure></li></ol><div align="center"><img src="PowerBIDesktop-AVX_04.png"></div>  <ol start="6"><li><p>出力から AVX 命令の行を探します。命令の後に記載された記号は以下のとおりです。画像の環境では AVX 行は ”－” となっていますのでサポートされていません。</p><blockquote><p>＊ : サポートされています。</p><p>ー : サポートされていません。</p></blockquote></li></ol><div align="center"><img src="PowerBIDesktop-AVX_05.png"></div>  <h2 id="必要な対応"><a href="#必要な対応" class="headerlink" title="必要な対応"></a>必要な対応</h2><p>AVX をサポートしていない CPU での動作につきましては今後のリリースでの対応予定はございません。そのため、対象となる CPU を搭載した環境では以下のどちらかの対応をお願いいたします。</p><ol><li><p>対応する CPU へのアップグレード</p></li><li><p>2025 年 2 月以前の Power BI Desktop を利用する </p><p>Power BI Desktop は最新版のみをサポートしており、最新版では不具合の修正などが含まれますため、お問い合わせをいただいた際には問題の切り分けのためサポートよりバージョン アップを依頼する場合がございます。旧バージョンを利用するのは暫定的な対応であり、十分なサポートが提供できない場合もございますため、できる限り CPU のアップグレードをご検討いただきますようお願い申し上げます。</p></li></ol><h2 id="おわりに"><a href="#おわりに" class="headerlink" title="おわりに"></a>おわりに</h2><p>2025 年 3 月版以降の Power BI Desktop では CPU で AVX 命令がサポートされている必要があることをご案内いたしました。本ブログが少しでも皆さまのお役に立てますと幸いでございます。</p>]]>
-    </content>
-    <id>https://jpbap-sqlbi.github.io/blog/powerbi/PowerBIDesktop-AVX/</id>
-    <link href="https://jpbap-sqlbi.github.io/blog/powerbi/PowerBIDesktop-AVX/"/>
-    <published>2025-08-30T15:00:00.000Z</published>
-    <summary>
-      <![CDATA[<p>こんにちは、Power BI サポート チームの亀田です。</p>
-<p>2025 年 3 月版以降の Power BI Desktop &#x2F; Power BI Report Server 向けの Power BI Desktop では CPU で AVX  (Advanced Vector Extensions)  命令がサポートされている必要があります。サポートされていない CPU では予期しない動作となる場合がございますので、この変更についてご案内いたします。</p>]]>
-    </summary>
-    <title>2025 年 3 月版以降の Power BI Desktop では CPU で AVX 命令がサポートされている必要があります</title>
-    <updated>2026-12-06T18:51:32.023Z</updated>
+    <updated>2026-12-25T03:44:30.162Z</updated>
   </entry>
 </feed>
