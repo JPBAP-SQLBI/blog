@@ -1,6 +1,6 @@
 ---
 title: Power BI の Azure Maps ビジュアルについて
-date: 2026-12-31 00:00:00
+date: 2026-12-28 00:00:00
 tags:
   - Power BI
   - Azure Maps
@@ -50,7 +50,7 @@ Bing マップ ビジュアルは非推奨となる予定で、Azure Maps ビジ
 組織で Azure Maps ビジュアルが有効な場合、Bing マップ ビジュアルを含むレポートを開くと、アップグレードを促すメッセージが表示されます。
 なお、Bing マップ ビジュアルの廃止時期は、現時点では決定されていません。
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-deprecation-banner.png" alt="Bing マップ ビジュアルに表示される廃止予定のメッセージと「マップのアップグレード」ボタン">
 </div>
 
@@ -104,7 +104,7 @@ Azure Maps ビジュアルを使用するには、2025 年 5 月以降のバー�
 
 Azure Maps ビジュアルを使用するには、[テナント設定] の [統合の設定] にて対象の設定項目の利用が許可されている必要があります。
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-tenant-settings.png" alt="「統合の設定」に表示される Azure Maps ビジュアルの 3 つのテナント設定">
 </div>
 
@@ -167,7 +167,7 @@ Power BI サービスで [?]（ヘルプ）メニューを開き、[Power BI に
 
 > Azure Maps ビジュアルを表示するには、サインインしてください。
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-desktop-signed-out.png" alt="未サインインのため、Azure Maps ビジュアルにサインインを求めるメッセージが表示された画面">
 </div>
 
@@ -177,7 +177,7 @@ Power BI サービスで [?]（ヘルプ）メニューを開き、[Power BI に
 
 > お客様の組織では、Azure Maps の視覚エフェクトが有効になっていません。これを解決するには、テナント管理者にお問い合わせください。
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-desktop-all-settings-disabled.png" alt="①〜③がすべて無効で、組織で Azure Maps ビジュアルが有効になっていないことを示す画面">
 </div>
 
@@ -187,7 +187,7 @@ Power BI サービスで [?]（ヘルプ）メニューを開き、[Power BI に
 
 > お客様のリージョンでAzure Mapsビジュアルを使用するには、管理者に連絡してテナント スイッチを有効にしてください: "Azure Mapsに送信されたデータは、テナントの地理的地域、コンプライアンス境界、または国内クラウド インスタンスの外部で処理できます。"
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-desktop-cross-region-disabled.png" alt="①が有効で②が無効のとき、②を有効にするよう案内が表示された画面">
 </div>
 
@@ -197,7 +197,7 @@ Power BI サービスで [?]（ヘルプ）メニューを開き、[Power BI に
 
 > Azure Mapsビジュアルの選択コントロールが非アクティブ化されました。 管理者に問い合わせて、管理ポータルで "Azure Mapsに送信されたデータを Microsoft Online Services サブプロセッサが処理できる" テナント スイッチを有効にしてください。
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-desktop-selection-disabled.png" alt="③が無効で「選択項目」がグレーアウトし、③を有効にするよう案内が表示された画面">
 </div>
 
@@ -207,7 +207,7 @@ Power BI サービスで [?]（ヘルプ）メニューを開き、[Power BI に
 名前は似ていますが、こちらは Fabric のマップ アイテムなどで使う設定です。
 Power BI レポートで Azure Maps ビジュアルを使う場合は、[統合の設定] をご確認ください。
 
-<div align="left">
+<div align="center">
 <img src="fabric-azure-maps-service-settings.png" alt="Fabric の「Azure Maps サービス」セクションに表示されるテナント設定">
 </div>
 
@@ -259,7 +259,7 @@ Azure Maps とサブプロセッサーは個人を特定できる情報 (PII) �
 
 [緯度] と [経度] だけで通常のマーカーを表示する場合、各地点の座標値は Azure Maps に送信されません。ただし、背景地図の画像（マップ タイル）を取得するため、地図の表示範囲の情報は送信されます。
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-pii-note.png" alt="Microsoft Learn に掲載されている Azure Maps とサブプロセッサーの PII に関する注記">
 </div>
 
@@ -289,7 +289,7 @@ Microsoft は、住所や地名を緯度・経度に変換するなどの機能�
 選択ツールは、Azure Maps ビジュアルの [ビジュアルの書式設定] > [マップの設定] > [コントロール] で [選択項目] を有効にすると地図上に追加されるボタンです。
 円、四角形、多角形（なげなわ）、移動時間（距離）などの範囲を指定して、地図上のデータを選択できます。
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-selection-tool.png" alt="「選択項目」の設定と、Azure Maps の地図上に表示された選択ツール">
 </div>
 
@@ -298,7 +298,7 @@ Microsoft は、住所や地名を緯度・経度に変換するなどの機能�
 
 ③ の対象機能でサブプロセッサーと共有されるデータは、米国や、Microsoft またはそのサブプロセッサーが事業を行う他の国で保存・処理される場合があります。
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-tomtom-note.png" alt="Microsoft Learn の「重要」欄に記載された、選択ツールと TomTom に関する注記">
 </div>
 
@@ -324,7 +324,7 @@ Bing マップ ビジュアルは非推奨となる予定です。今後の廃�
 > [!NOTE]
 > 参考情報：[マップ ビジュアルと塗りつぶしマップ ビジュアルを Azure Maps ビジュアルに変換する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-conversion)
 
-<div align="left">
+<div align="center">
 <img src="azure-maps-upgrade-dialog.png" alt="Power BI Desktop に表示された「Bing マップ ビジュアルは廃止されます」ダイアログと「Azure Maps にアップグレード」ボタン">
 </div>
 
@@ -336,7 +336,7 @@ Bing マップ ビジュアルは非推奨となる予定です。今後の廃�
 
 ### 廃止時期・費用などに関するご質問
 
-#### Q1. Bing マップ ビジュアルはいつ廃止されますか？
+#### <font color="HotPink">Q1. Bing マップ ビジュアルはいつ廃止されますか？</font>
 
 A. Power BI の Bing マップ ビジュアルは非推奨となる予定ですが、廃止のタイムラインは現時点で決定されていません。
 
@@ -352,7 +352,7 @@ Power BI のページ分割されたレポートのマップは、この発表�
 >
 > 参考情報：[Power BI のページ分割されたレポートのマップ | Microsoft Learn](https://learn.microsoft.com/ja-jp/power-bi/paginated-reports/report-builder/maps-report-builder)
 
-#### Q2. 移行しない場合、既存のレポートはどうなりますか？
+#### <font color="HotPink">Q2. 移行しない場合、既存のレポートはどうなりますか？</font>
 
 A. 現時点では、レポートに既に含まれている Bing マップ ビジュアルは引き続き使用できます。
 一方、今後のリリースでは、従来のマップ ビジュアルを非推奨とし、既存のレポートを Azure Maps に移行する計画が案内されています。具体的な時期や適用条件は示されていませんが、早めに [必要なテナント設定](#required-tenant-settings) を確認し、移行をご検討ください。
@@ -362,12 +362,12 @@ A. 現時点では、レポートに既に含まれている Bing マップ ビ�
 >
 > 参考情報：[統合管理者の設定（マップと塗りつぶされたマップビジュアル） | Microsoft Learn](https://learn.microsoft.com/ja-jp/fabric/admin/service-admin-portal-integration#map-and-filled-map-visuals)
 
-#### Q3. Azure Maps ビジュアルの利用に費用はかかりますか？
+#### <font color="HotPink">Q3. Azure Maps ビジュアルの利用に費用はかかりますか？</font>
 
 A. 一般的な Power BI のライセンス等の費用とは別に、Azure Maps ビジュアルの利用に追加の利用料がかかることはありません。
 
 
-#### Q4. Azure Maps ビジュアルを有効にできない場合、ほかに使える地図ビジュアルはありますか？
+#### <font color="HotPink">Q4. Azure Maps ビジュアルを有効にできない場合、ほかに使える地図ビジュアルはありますか？</font>
 
 A. 用途によっては、図形マップ（Shape Map）ビジュアルをご検討ください。
 図形マップは、TopoJSON 形式または GeoJSON 形式の地図ファイルをもとに、地域ごとに色分けして表示するビジュアルです。
@@ -386,7 +386,7 @@ A. 用途によっては、図形マップ（Shape Map）ビジュアルをご�
 >
 > 参考情報：[Power BI で ArcGIS マップを作成する（ユーザーの同意） | Microsoft Learn](https://learn.microsoft.com/ja-jp/power-bi/visuals/power-bi-visualizations-arcgis#user-consent)
 
-#### Q5. 組織内の Azure Maps ビジュアルの利用状況を確認できますか？
+#### <font color="HotPink">Q5. 組織内の Azure Maps ビジュアルの利用状況を確認できますか？</font>
 
 A. 地図ビジュアルの種類ごとに、どのレポートやユーザーが使用しているかを一覧で確認する機能は、用意されておりません。
 レポートの閲覧などの操作はアクティビティ ログで確認できますが、レポート内でどのビジュアルが使用されたかまでは記録されません。
@@ -408,7 +408,7 @@ A. 地図ビジュアルの種類ごとに、どのレポートやユーザー�
 
 <a id="map-display-troubleshooting"></a>
 
-#### Q6. Azure Maps ビジュアルに地図が表示されません
+#### <font color="HotPink">Q6. Azure Maps ビジュアルに地図が表示されません</font>
 
 A. 次の順にご確認ください。
 Power BI Desktop をご利用の場合は、[メッセージの表示例](#desktop-message-examples) もご参照ください。
@@ -429,7 +429,7 @@ Power BI Desktop をご利用の場合は、[メッセージの表示例](#deskt
 
 <a id="maps-access-error"></a>
 
-#### Q7. 「必要なリソースの読み込み不可。Azure Maps にアクセスできません。」と表示されます
+#### <font color="HotPink">Q7. 「必要なリソースの読み込み不可。Azure Maps にアクセスできません。」と表示されます</font>
 
 A. このメッセージは、Azure Maps にアクセスできない場合に表示されます。
 メッセージ内でも、インターネット接続の問題、ネットワーク ファイアウォールの設定、Azure Maps を利用できない国や地域にいることが、原因の例として挙げられます。
@@ -446,7 +446,7 @@ A. このメッセージは、Azure Maps にアクセスできない場合に表
 
 <a id="maps-service-health"></a>
 
-#### Q8. 急に地図が表示されなくなりました。障害でしょうか？
+#### <font color="HotPink">Q8. 急に地図が表示されなくなりました。障害でしょうか？</font>
 
 A. サービス側で問題が発生している場合は、Microsoft Fabric のサポート ページの [Service Health]（サービスの状態）に情報が掲載されることがございます。
 Power BI を含む Microsoft Fabric の既知の問題は、[Known Issues]（既知の問題）で確認できます。
@@ -460,7 +460,7 @@ Power BI を含む Microsoft Fabric の既知の問題は、[Known Issues]（既
 
 <a id="address-geocoding"></a>
 
-#### Q9. 住所が実際とは異なる場所に表示されます
+#### <font color="HotPink">Q9. 住所が実際とは異なる場所に表示されます</font>
 
 A. 住所などの [場所] のデータを座標に変換する（ジオコーディング）精度は、国や地域によって異なります。
 日本での対象は「市区町村レベル」と「注目ポイント」で、番地などの詳細な住所は正確に変換されない場合がございます。
@@ -481,7 +481,7 @@ A. 住所などの [場所] のデータを座標に変換する（ジオコー�
 
 <a id="map-data-point-limit"></a>
 
-#### Q10. 表示できるデータ ポイント数に上限はありますか？
+#### <font color="HotPink">Q10. 表示できるデータ ポイント数に上限はありますか？</font>
 
 A. Azure Maps ビジュアルでは、最大 30,000 のデータ ポイントがサポートされています。
 
