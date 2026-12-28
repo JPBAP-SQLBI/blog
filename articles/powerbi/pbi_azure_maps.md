@@ -142,9 +142,9 @@ Azure Maps ビジュアルを使用するには、[テナント設定] の [統�
 ③ は選択ツールなどの一部の機能に必要です。③ を有効にするには ② も必要です。
 
 > [!NOTE]
-> 参考情報：
-> - [リージョンまたは境界外のデータを処理する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#process-data-outside-your-region-or-boundary)
-> - [Microsoft サブプロセッサーによるデータの処理を許可する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#allow-microsoft-subprocessors-to-process-data)
+> 参考情報：[リージョンまたは境界外のデータを処理する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#process-data-outside-your-region-or-boundary)
+>
+> 参考情報：[Microsoft サブプロセッサーによるデータの処理を許可する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#allow-microsoft-subprocessors-to-process-data)
 
 **テナントの所在地の確認方法**
 
@@ -153,6 +153,53 @@ Power BI サービスで [?]（ヘルプ）メニューを開き、[Power BI に
 
 > [!NOTE]
 > 参考情報：[テナントの場所の確認方法 | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-data-residency#tenant-location)
+
+<a id="desktop-message-examples"></a>
+
+### Power BI Desktop に表示されるメッセージの例
+
+以下は、Power BI Desktop での表示例です。
+テナント設定に関する例は、日本テナントの環境で確認した例となります。
+
+#### サインインしていない場合
+
+地図は表示されません。
+
+> Azure Maps ビジュアルを表示するには、サインインしてください。
+
+<div align="left">
+<img src="azure-maps-desktop-signed-out.png" alt="未サインインのため、Azure Maps ビジュアルにサインインを求めるメッセージが表示された画面">
+</div>
+
+#### ① が無効の場合
+
+①〜③ をすべて無効にした例では、地図は表示されません。
+
+> お客様の組織では、Azure Maps の視覚エフェクトが有効になっていません。これを解決するには、テナント管理者にお問い合わせください。
+
+<div align="left">
+<img src="azure-maps-desktop-all-settings-disabled.png" alt="①〜③がすべて無効で、組織で Azure Maps ビジュアルが有効になっていないことを示す画面">
+</div>
+
+#### ① が有効で、② が無効の場合
+
+日本のテナントでは地図は表示されず、地域外でのデータ処理を許可する設定（②）を有効にするよう案内されます。
+
+> お客様のリージョンでAzure Mapsビジュアルを使用するには、管理者に連絡してテナント スイッチを有効にしてください: "Azure Mapsに送信されたデータは、テナントの地理的地域、コンプライアンス境界、または国内クラウド インスタンスの外部で処理できます。"
+
+<div align="left">
+<img src="azure-maps-desktop-cross-region-disabled.png" alt="①が有効で②が無効のとき、②を有効にするよう案内が表示された画面">
+</div>
+
+#### ③ が無効の場合（選択ツール）
+
+[マップの設定] > [コントロール] の [選択項目] がグレーアウトします。
+
+> Azure Mapsビジュアルの選択コントロールが非アクティブ化されました。 管理者に問い合わせて、管理ポータルで "Azure Mapsに送信されたデータを Microsoft Online Services サブプロセッサが処理できる" テナント スイッチを有効にしてください。
+
+<div align="left">
+<img src="azure-maps-desktop-selection-disabled.png" alt="③が無効で「選択項目」がグレーアウトし、③を有効にするよう案内が表示された画面">
+</div>
 
 ### 名前の似ているテナント設定との違い
 
@@ -185,9 +232,9 @@ Azure Maps ビジュアルからの要求の送信先は、Power BI テナント
 テナントの所在地が日本の場合、地域外での処理を許可する ② を有効にすると、要求は米国または EU の Azure Maps エンドポイントに送信されます。
 
 > [!NOTE]
-> 参考情報：
-> - [リージョンまたは境界外のデータを処理する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#process-data-outside-your-region-or-boundary)
-> - [Azure Maps Power BI ビジュアルのデータ所在地 | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-data-residency)
+> 参考情報：[リージョンまたは境界外のデータを処理する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#process-data-outside-your-region-or-boundary)
+>
+> 参考情報：[Azure Maps Power BI ビジュアルのデータ所在地 | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-data-residency)
 
 <a id="data-sent-to-azure-maps"></a>
 
@@ -217,9 +264,9 @@ Azure Maps とサブプロセッサーは個人を特定できる情報 (PII) �
 </div>
 
 > [!NOTE]
-> 参考情報：
-> - [Microsoft サブプロセッサーによるデータの処理を許可する（PII に関する注記） | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#allow-microsoft-subprocessors-to-process-data)
-> - [Azure Maps Power BI ビジュアルを始めよう（冒頭の PII と診断ログに関する注記） | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started)
+> 参考情報：[Microsoft サブプロセッサーによるデータの処理を許可する（PII に関する注記） | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access#allow-microsoft-subprocessors-to-process-data)
+>
+> 参考情報：[Azure Maps Power BI ビジュアルを始めよう（冒頭の PII と診断ログに関する注記） | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started)
 
 ### データの一時保存と委託先での取り扱い
 
@@ -229,10 +276,11 @@ Microsoft は、住所や地名を緯度・経度に変換するなどの機能�
 サブプロセッサーは、Microsoft から委託されたサービスを提供する目的でのみ、そのデータにアクセスでき、それ以外の目的での使用は禁止されています。
 
 > [!NOTE]
-> 参考情報：
-> - [組織内で Azure Maps Power BI のビジュアルを管理する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access)
-> - [Microsoft のデータ アクセス管理](https://www.microsoft.com/ja-jp/trust-center/privacy/data-access)
-> - [Microsoft Azure の法的情報（データの取り扱いに関する契約上の条件）](https://azure.microsoft.com/ja-jp/support/legal/)
+> 参考情報：[組織内で Azure Maps Power BI のビジュアルを管理する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-manage-access)
+>
+> 参考情報：[Microsoft のデータ アクセス管理](https://www.microsoft.com/ja-jp/trust-center/privacy/data-access)
+>
+> 参考情報：[Microsoft Azure の法的情報（データの取り扱いに関する契約上の条件）](https://azure.microsoft.com/ja-jp/support/legal/)
 
 <a id="maps-subprocessors"></a>
 
@@ -298,10 +346,11 @@ Power BI のページ分割されたレポートのマップは、この発表�
 廃止時期の決定を待たずに、早めに Azure Maps ビジュアルへの移行をご検討ください。
 
 > [!NOTE]
-> 参考情報：
-> - [Bing マップ ビジュアルの非推奨予定と Azure Maps への移行 | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-conversion)
-> - [Bing Maps REST Services（Enterprise アカウントの提供期限、英語） | Microsoft Learn](https://learn.microsoft.com/en-us/bingmaps/rest-services/)
-> - [Power BI のページ分割されたレポートのマップ | Microsoft Learn](https://learn.microsoft.com/ja-jp/power-bi/paginated-reports/report-builder/maps-report-builder)
+> 参考情報：[Bing マップ ビジュアルの非推奨予定と Azure Maps への移行 | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-conversion)
+>
+> 参考情報：[Bing Maps REST Services（Enterprise アカウントの提供期限、英語） | Microsoft Learn](https://learn.microsoft.com/en-us/bingmaps/rest-services/)
+>
+> 参考情報：[Power BI のページ分割されたレポートのマップ | Microsoft Learn](https://learn.microsoft.com/ja-jp/power-bi/paginated-reports/report-builder/maps-report-builder)
 
 #### Q2. 移行しない場合、既存のレポートはどうなりますか？
 
@@ -309,9 +358,9 @@ A. 現時点では、レポートに既に含まれている Bing マップ ビ�
 一方、今後のリリースでは、従来のマップ ビジュアルを非推奨とし、既存のレポートを Azure Maps に移行する計画が案内されています。具体的な時期や適用条件は示されていませんが、早めに [必要なテナント設定](#required-tenant-settings) を確認し、移行をご検討ください。
 
 > [!NOTE]
-> 参考情報：
-> - [マップ ビジュアルと塗りつぶしマップ ビジュアルを Azure Maps ビジュアルに変換する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-conversion)
-> - [統合管理者の設定（マップと塗りつぶされたマップビジュアル） | Microsoft Learn](https://learn.microsoft.com/ja-jp/fabric/admin/service-admin-portal-integration#map-and-filled-map-visuals)
+> 参考情報：[マップ ビジュアルと塗りつぶしマップ ビジュアルを Azure Maps ビジュアルに変換する | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-conversion)
+>
+> 参考情報：[統合管理者の設定（マップと塗りつぶされたマップビジュアル） | Microsoft Learn](https://learn.microsoft.com/ja-jp/fabric/admin/service-admin-portal-integration#map-and-filled-map-visuals)
 
 #### Q3. Azure Maps ビジュアルの利用に費用はかかりますか？
 
@@ -333,10 +382,9 @@ A. 用途によっては、図形マップ（Shape Map）ビジュアルをご�
 データの取り扱いはビジュアルごとに異なりますので、各ビジュアルの公開情報をご確認ください。
 
 > [!NOTE]
-> 参考情報：
+> 参考情報：[Power BI に ArcGIS Maps を使用する | Microsoft Learn](https://learn.microsoft.com/ja-jp/fabric/admin/service-admin-portal-integration#use-arcgis-maps-for-power-bi)
 >
-> - [Power BI に ArcGIS Maps を使用する | Microsoft Learn](https://learn.microsoft.com/ja-jp/fabric/admin/service-admin-portal-integration#use-arcgis-maps-for-power-bi)
-> - [Power BI で ArcGIS マップを作成する（ユーザーの同意） | Microsoft Learn](https://learn.microsoft.com/ja-jp/power-bi/visuals/power-bi-visualizations-arcgis#user-consent)
+> 参考情報：[Power BI で ArcGIS マップを作成する（ユーザーの同意） | Microsoft Learn](https://learn.microsoft.com/ja-jp/power-bi/visuals/power-bi-visualizations-arcgis#user-consent)
 
 #### Q5. 組織内の Azure Maps ビジュアルの利用状況を確認できますか？
 
@@ -363,6 +411,7 @@ A. 地図ビジュアルの種類ごとに、どのレポートやユーザー�
 #### Q6. Azure Maps ビジュアルに地図が表示されません
 
 A. 次の順にご確認ください。
+Power BI Desktop をご利用の場合は、[メッセージの表示例](#desktop-message-examples) もご参照ください。
 
 1. **テナント設定**：[統合の設定] で [必要な設定](#required-tenant-settings) が有効になっているかをご確認ください。
    日本のテナントでは ① と ② が必要です。[Azure Maps サービス] の設定だけでは使用できません。
@@ -391,10 +440,9 @@ A. このメッセージは、Azure Maps にアクセスできない場合に表
 - [サービス側で一時的な問題](#maps-service-health) が発生していないか
 
 > [!NOTE]
-> 参考情報：
+> 参考情報：[Azure Maps ビジュアルの通信先（「Azure に送信される内容」のヒント欄） | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started#what-is-sent-to-azure)
 >
-> - [Azure Maps ビジュアルの通信先（「Azure に送信される内容」のヒント欄） | Microsoft Learn](https://learn.microsoft.com/ja-jp/azure/azure-maps/power-bi-visual-get-started#what-is-sent-to-azure)
-> - [Power BI ビジュアルの許可リスト | Microsoft Learn](https://learn.microsoft.com/ja-jp/fabric/security/power-bi-allow-list-urls#power-bi-visuals)
+> 参考情報：[Power BI ビジュアルの許可リスト | Microsoft Learn](https://learn.microsoft.com/ja-jp/fabric/security/power-bi-allow-list-urls#power-bi-visuals)
 
 <a id="maps-service-health"></a>
 
@@ -404,10 +452,9 @@ A. サービス側で問題が発生している場合は、Microsoft Fabric の
 Power BI を含む Microsoft Fabric の既知の問題は、[Known Issues]（既知の問題）で確認できます。
 
 > [!NOTE]
-> 参考情報：
+> 参考情報：[Microsoft Fabric のサポート ページ](https://support.fabric.microsoft.com/)
 >
-> - [Microsoft Fabric のサポート ページ](https://support.fabric.microsoft.com/)
-> - [Microsoft Fabric の既知の問題](https://support.fabric.microsoft.com/known-issues/)
+> 参考情報：[Microsoft Fabric の既知の問題](https://support.fabric.microsoft.com/known-issues/)
 
 情報が掲載されていない場合や、事象が続く場合は、[地図が表示されないときの確認手順](#map-display-troubleshooting) をお試しのうえ、サポートへお問い合わせください。
 
